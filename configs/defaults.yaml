@@ -1,0 +1,22 @@
+# SlopGuard default configuration. Env vars (see .env.example) override these values.
+protection_mode: observe_only
+automation_kill_switch: true
+store_message_bodies: true
+retention_days: 30
+max_message_bytes: 262144  # 256 KiB input limit per message
+
+inference:
+  provider: none  # v0.1: deterministic analysis only. P1 adds optional providers.
+
+database:
+  # Resolved at runtime: $SLOGUARD_DB_PATH if set, else ~/.slopguard/slopguard.db
+  default_path: ~/.slopguard/slopguard.db
+
+server:
+  host: 127.0.0.1
+  port: 8377
+
+benchmark:
+  fixtures: benchmarks/fixtures/messages.jsonl
+  manifest: benchmarks/fixtures/manifest.json
+  reports_dir: benchmarks/reports

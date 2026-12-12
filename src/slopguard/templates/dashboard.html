@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="card small">
+  Protection mode: <strong>{{ prefs.protection_mode.value }}</strong> ·
+  kill switch: <strong>{{ "ON" if prefs.automation_kill_switch else "OFF" }}</strong> ·
+  inference provider: <strong>{{ prefs.inference_provider }}</strong>.
+  In observe-only mode with the kill switch on, no action is ever executed against a provider.
+</div>
+<div class="grid">
+  <div class="stat"><div class="n">{{ stats.messages }}</div><div class="l">messages analyzed</div></div>
+  <div class="stat"><div class="n">{{ stats.assessments }}</div><div class="l">assessments</div></div>
+  <div class="stat"><div class="n">{{ stats.decisions }}</div><div class="l">policy decisions</div></div>
+  <div class="stat"><div class="n">{{ stats.actions_executed }}</div><div class="l">actions executed (0 in observe-only)</div></div>
+  <div class="stat"><div class="n">{{ stats.feedback_entries }}</div><div class="l">feedback entries</div></div>
+</div>
+<h2>Fraud-risk distribution</h2>
+<table>
+  <tr><th>Level</th><th>Count</th></tr>
+  {% for level, count in stats.fraud_level_counts.items() %}
+  <tr><td><span class="badge {% if level in ('high','critical') %}b-danger{% elif level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ level }}</span></td><td>{{ count }}</td></tr>
+  {% else %}
+  <tr><td colspan="2" class="muted">No assessments yet. Run a scan or paste a message.</td></tr>
+  {% endfor %}
+</table>
+<p class="muted small">All numbers are computed from the local database at request time. No external services are contacted.</p>
+{% endblock %}

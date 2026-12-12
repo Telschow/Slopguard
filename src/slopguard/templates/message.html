@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+{% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+<h1>{{ env.subject or env.message_id }}</h1>
+<p class="small muted">From {{ env.sender or "unknown" }} · channel {{ env.channel.value }} · {{ env.timestamp }}</p>
+{% if assessment %}
+<div class="card">
+  <table>
+    <tr><th>Fraud risk</th><th>Quality</th><th>Relevance</th><th>Importance</th><th>Origin</th><th>Proposed action</th></tr>
+    <tr>
+      <td><span class="badge {% if assessment.fraud_risk.level in ('high','critical') %}b-danger{% elif assessment.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ assessment.fraud_risk.level }}</span></td>
+      <td class="small">{{ assessment.quality.classification }}</td>
+      <td class="small">{{ assessment.relevance.level }}</td>
+      <td class="small">{{ assessment.importance.category }}</td>
+      <td class="small">{{ assessment.origin.classification }}</td>
+      <td class="small">{{ decision.proposed_action.action if decision else "—" }}</td>
+    </tr>
+  </table>
+  {% if decision %}
+  <p class="small"><strong>Reasons:</strong> {{ decision.reason_codes | join(", ") }} — {{ decision.explanation }}</p>
+  <details><summary class="small">Decision trace</summary><pre>{{ decision.trace | join("\n") }}</pre></details>
+  {% endif %}
+</div>
+{% if assessment and assessment.signals %}
+<div class="card">
+  <h2 style="margin-top:0">Signals</h2>
+  <table>
+    <tr><th>Signal</th><th>Severity</th><th>Description</th></tr>
+    {% for s in assessment.signals %}
+    <tr><td class="small"><code>{{ s.signal_id }}</code></td><td>{{ s.severity }}</td><td class="small">{{ s.description }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if assessment and assessment.recommended_verification_steps %}
+<div class="card"><h2 style="margin-top:0">Recommended verification</h2>
+<ul>{% for step in assessment.recommended_verification_steps %}<li>{{ step }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% endif %}
+<div class="card">
+  <h2 style="margin-top:0">Feedback</h2>
+  <form method="post" action="/messages/{{ env.message_id }}/feedback">
+    <select name="kind">
+      {% for k in ["correct","incorrect","important","unwanted","trusted_sender","suspicious_sender","never_filter_this_sender","always_review","false_warning"] %}
+      <option value="{{ k }}">{{ k }}</option>
+      {% endfor %}
+    </select>
+    <input name="note" placeholder="optional note">
+    <button type="submit">Record feedback</button>
+  </form>
+  {% if feedback %}
+  <ul class="small muted">{% for f in feedback %}<li>{{ f.created_at }} — {{ f.kind.value }}{% if f.note %} ({{ f.note }}){% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% if env.text %}
+<div class="card"><h2 style="margin-top:0">Message text (stored locally)</h2><pre>{{ env.text[:2000] }}</pre></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Inbox review</h1>
+<p class="muted small">Mode: {{ prefs.protection_mode.value }} · kill switch {{ "ON" if prefs.automation_kill_switch else "OFF" }}. Mock adapter data is synthetic.</p>
+<form method="post" action="/api/scan" style="display:none"></form>
+<p><a href="/api/scan" onclick="event.preventDefault(); fetch('/api/scan',{method:'POST'}).then(()=>location.reload())">Run synthetic mock-inbox scan (POST /api/scan)</a></p>
+<table>
+  <tr><th>Message</th><th>Sender</th><th>Fraud</th><th>Quality</th><th>Relevance</th><th>Importance</th><th>Origin</th><th>Proposed action</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td><a href="/messages/{{ row.env.message_id }}">{{ row.env.subject or row.env.message_id }}</a></td>
+    <td class="small">{{ row.env.sender or "unknown" }}</td>
+    <td><span class="badge {% if row.assessment and row.assessment.fraud_risk.level in ('high','critical') %}b-danger{% elif row.assessment and row.assessment.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ row.assessment.fraud_risk.level if row.assessment else "—" }}</span></td>
+    <td class="small">{{ row.assessment.quality.classification if row.assessment else "—" }}</td>
+    <td class="small">{{ row.assessment.relevance.level if row.assessment else "—" }}</td>
+    <td class="small">{{ row.assessment.importance.category if row.assessment else "—" }}</td>
+    <td class="small">{{ row.assessment.origin.classification if row.assessment else "—" }}</td>
+    <td class="small">{{ row.decision.proposed_action.action if row.decision else "—" }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">No messages yet. Run the mock scan or analyze a message.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

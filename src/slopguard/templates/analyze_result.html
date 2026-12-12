@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Assessment</h1>
+{% set a = result.assessment %}
+{% set d = result.decision %}
+<div class="card">
+  <p><strong>Message:</strong> <a href="/messages/{{ result.envelope.message_id }}">{{ result.envelope.message_id }}</a>
+     · {{ a.processing_duration_ms }} ms · inference: {{ a.inference_provider }}</p>
+  <table>
+    <tr><th>Dimension</th><th>Result</th><th>Basis</th></tr>
+    <tr><td>Fraud risk</td><td><span class="badge {% if a.fraud_risk.level in ('high','critical') %}b-danger{% elif a.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ a.fraud_risk.level }}</span></td><td class="small">{{ a.fraud_risk.contributing_signals | join(", ") or "no identified risk indicators (not a guarantee of safety)" }}</td></tr>
+    <tr><td>Quality</td><td>{{ a.quality.classification }}</td><td class="small">{{ a.quality.reasons | join("; ") }}</td></tr>
+    <tr><td>Relevance</td><td>{{ a.relevance.level }}</td><td class="small">{{ a.relevance.matched_rules | join(", ") or "unknown" }}</td></tr>
+    <tr><td>Importance</td><td>{{ a.importance.category }}</td><td class="small">{{ a.importance.reasons | join("; ") }}</td></tr>
+    <tr><td>Content origin</td><td>{{ a.origin.classification }}</td><td class="small">{{ a.origin.basis }}</td></tr>
+    <tr><td>Abstain</td><td>{{ a.confidence.abstain }}</td><td class="small">{{ a.confidence.reason or "" }}</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">Policy decision (deterministic)</h2>
+  <p><strong>Proposed action:</strong> <span class="badge">{{ d.proposed_action.action }}</span>
+     approval required: {{ d.approval_required }} · reversible: {{ d.reversible }} · mode: {{ d.mode }}</p>
+  <p><strong>Reason codes:</strong> {{ d.reason_codes | join(", ") }}</p>
+  <p>{{ d.explanation }}</p>
+  {% if result.receipt %}<p class="small muted">Execution receipt: {{ result.receipt.status.value }} — {{ result.receipt.reason }}</p>{% endif %}
+  <details><summary class="small">Decision trace</summary><pre>{{ d.trace | join("\n") }}</pre></details>
+</div>
+{% if a.signals %}
+<div class="card">
+  <h2 style="margin-top:0">Evidence signals</h2>
+  <table>
+    <tr><th>Signal</th><th>Severity</th><th>Description</th><th>Evidence</th></tr>
+    {% for s in a.signals %}
+    <tr><td class="small"><code>{{ s.signal_id }}</code></td><td>{{ s.severity }}</td><td class="small">{{ s.description }}</td>
+        <td class="small">{% for e in s.evidence %}{{ e.detail }}{% if e.excerpt %} ({{ e.excerpt }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if a.recommended_verification_steps %}
+<div class="card">
+  <h2 style="margin-top:0">Recommended verification steps</h2>
+  <ul>{% for step in a.recommended_verification_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="card">
+  <h2 style="margin-top:0">Limitations</h2>
+  <ul class="small muted">{% for l in a.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

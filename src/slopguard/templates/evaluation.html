@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Evaluation</h1>
+{% if report %}
+<p class="small muted">Generated {{ report.generated_at }} · git <code>{{ report.git_commit[:12] }}</code> ·
+  dataset v{{ report.dataset.manifest_version }} (sha256 <code>{{ report.dataset.sha256[:16] }}…</code>, {{ report.dataset.count }} synthetic cases, hash-verified against manifest)</p>
+{% set m = report.metrics %}
+{% set f = m.fraud_flagging_high_critical %}
+{% set u = m.unwanted_filtering %}
+<table>
+  <tr><th>Metric</th><th>Precision</th><th>Recall</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th></tr>
+  <tr><td>Fraud flagging (high/critical)</td><td>{{ f.precision }}</td><td>{{ f.recall }}</td><td>{{ f.f1 }}</td><td>{{ f.tp }}</td><td>{{ f.fp }}</td><td>{{ f.fn }}</td></tr>
+  <tr><td>Unwanted filtering</td><td>{{ u.precision }}</td><td>{{ u.recall }}</td><td>{{ u.f1 }}</td><td>{{ u.tp }}</td><td>{{ u.fp }}</td><td>{{ u.fn }}</td></tr>
+</table>
+<p class="small">Abstention rate: {{ m.abstention_rate }} · Important-message suppression: {{ m.important_message_suppression_count }} (must be 0) ·
+   invariant "important never hidden": <strong>{{ report.safety_invariants.important_messages_never_hidden }}</strong></p>
+<h2>Baselines</h2>
+<ul class="small">{% for name, status in report.config.baselines.items() %}<li><code>{{ name }}</code>: {{ status }}</li>{% endfor %}</ul>
+<h2>Limitations</h2>
+<ul class="small muted">{% for l in report.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<p class="small muted">Reproduce: <code>{{ report.reproduce }}</code>. Full per-case table: <code>benchmarks/reports/latest.json</code>.</p>
+{% else %}
+<p class="muted">No benchmark report yet. Run <code>uv run slopguard benchmark</code>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+{% if saved %}<div class="notice">Preferences saved locally.</div>{% endif %}
+<div class="card small">
+  <strong>Warning:</strong> turning off the kill switch or leaving observe-only mode in v0.1 only affects the
+  mock adapter (synthetic data). No real account is connected. Live integrations are a P1/P2 roadmap item.
+</div>
+<form method="post" action="/settings">
+  <label class="small muted">Protection mode</label>
+  <select name="protection_mode">
+    {% for m in ["observe_only","balanced","attention_shield","scam_shield","family_shield","custom"] %}
+    <option value="{{ m }}" {% if prefs.protection_mode.value == m %}selected{% endif %}>{{ m }}</option>
+    {% endfor %}
+  </select>
+  <label class="small muted"><input type="checkbox" name="kill_switch" value="on" {% if prefs.automation_kill_switch %}checked{% endif %} style="width:auto"> Automation kill switch (recommended: ON)</label>
+  <label class="small muted">Trusted senders (one per line)</label>
+  <textarea name="trusted_senders" style="min-height:60px">{{ prefs.trusted_senders | join("\n") }}</textarea>
+  <label class="small muted">Relevant topics (one per line)</label>
+  <textarea name="relevant_topics" style="min-height:60px">{{ prefs.relevant_topics | join("\n") }}</textarea>
+  <label class="small muted">Low-priority topics (one per line)</label>
+  <textarea name="low_priority_topics" style="min-height:60px">{{ prefs.low_priority_topics | join("\n") }}</textarea>
+  <label class="small muted">Retention (days)</label>
+  <input name="retention_days" type="number" value="{{ prefs.retention_days }}">
+  <label class="small muted">Response tone (for future draft replies)</label>
+  <select name="response_tone">
+    {% for t in ["professional","friendly","direct","minimal","humorous"] %}
+    <option value="{{ t }}" {% if prefs.response_tone == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

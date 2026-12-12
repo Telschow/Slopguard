@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "frozen": true,
+  "file": "eval_messages.jsonl",
+  "sha256": "e87135cfed89a3ad44fe68e4ba0ded98c0a3a229d8d8e9a1af7d7b2050595a39",
+  "count": 24,
+  "created": "2026-12-12",
+  "note": "FROZEN held-out evaluation set. Challenging multilingual cases: subtle fraud, compromised trusted senders, personalized outreach, valuable AI-generated content, legitimate consequential messages. NEVER tune policy, signals, prompts or thresholds against this set. Dev tuning happens only on benchmarks/fixtures/. All data synthetic."
+}

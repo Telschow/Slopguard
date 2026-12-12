@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "file": "messages.jsonl",
+  "sha256": "411ea97330fe1f3552dcb8697fa9fbbb6978a37a64f19127c3f1a4f41b30a12c",
+  "count": 30,
+  "created": "2026-12-12",
+  "note": "All fixtures are synthetic and labeled for evaluation only. Never add private inbox contents."
+}

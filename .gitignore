@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv/
+dist/
+build/
+*.egg-info/
+.env
+.slopguard/
+.slopguard.db
+slopguard.db
+benchmarks/reports/
+!benchmarks/reports/.gitkeep

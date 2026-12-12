@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Message analyzer</h1>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/analyze">
+  <label class="small muted" for="sender">Sender (optional)</label>
+  <input id="sender" name="sender" placeholder="sender@example.com">
+  <label class="small muted" for="subject">Subject (optional)</label>
+  <input id="subject" name="subject">
+  <label class="small muted" for="text">Message text</label>
+  <textarea id="text" name="text" required placeholder="Paste the message text here…"></textarea>
+  <button type="submit">Analyze</button>
+</form>
+<p class="muted small">Text is processed locally only. Nothing is sent anywhere (inference provider: none).</p>
+{% endblock %}
