@@ -9,7 +9,9 @@ Safety rules:
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import sqlite3
 import threading
 from datetime import UTC, datetime, timedelta
@@ -22,6 +24,7 @@ from .models import (
     FeedbackKind,
     MessageEnvelope,
     PolicyDecision,
+    PreferenceProposal,
     UserFeedback,
     UserPreferences,
 )
@@ -75,6 +78,19 @@ CREATE TABLE IF NOT EXISTS preferences (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS profiles (
+    id TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS preference_proposals (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+);
 CREATE INDEX IF NOT EXISTS idx_assessments_message ON assessments(message_id);
 CREATE INDEX IF NOT EXISTS idx_decisions_message ON decisions(message_id);
 CREATE INDEX IF NOT EXISTS idx_feedback_message ON feedback(message_id);
@@ -89,6 +105,8 @@ class Repository:
         self._lock = threading.Lock()
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        with contextlib.suppress(OSError):
+            os.chmod(db_path, 0o600)  # owner-only: local personal data
         self._conn.row_factory = sqlite3.Row
         with self._lock, self._conn:
             self._conn.executescript(SCHEMA)
@@ -313,6 +331,78 @@ class Repository:
             "feedback_entries": feedback,
             "fraud_level_counts": fraud_counts,
         }
+
+    # -- profiles ---------------------------------------------------------------
+    def save_profile(self, profile_id: str, data: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute("INSERT OR REPLACE INTO profiles (id, data) VALUES (?, ?)", (profile_id, data))
+
+    def get_profile(self, profile_id: str) -> str | None:
+        with self._lock:
+            row = self._conn.execute("SELECT data FROM profiles WHERE id = ?", (profile_id,)).fetchone()
+        return row["data"] if row else None
+
+    def list_profiles(self) -> list[str]:
+        with self._lock:
+            rows = self._conn.execute("SELECT id FROM profiles ORDER BY id").fetchall()
+        return [r["id"] for r in rows]
+
+    # -- preference proposals ------------------------------------------------------
+    def save_proposal(self, proposal: PreferenceProposal) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO preference_proposals"
+                " (id, kind, payload, reason, status, created_at, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    proposal.proposal_id,
+                    proposal.kind,
+                    json.dumps(proposal.payload),
+                    proposal.reason,
+                    proposal.status,
+                    proposal.created_at.isoformat(),
+                    proposal.decided_at.isoformat() if proposal.decided_at else None,
+                ),
+            )
+
+    def list_proposals(self, status: str | None = None) -> list:
+        from .models import PreferenceProposal
+
+        with self._lock:
+            if status:
+                rows = self._conn.execute(
+                    "SELECT * FROM preference_proposals WHERE status = ? ORDER BY created_at DESC", (status,)
+                ).fetchall()
+            else:
+                rows = self._conn.execute("SELECT * FROM preference_proposals ORDER BY created_at DESC").fetchall()
+        return [
+            PreferenceProposal(
+                proposal_id=r["id"],
+                kind=r["kind"],
+                payload=json.loads(r["payload"]),
+                reason=r["reason"],
+                status=r["status"],
+                created_at=datetime.fromisoformat(r["created_at"]),
+                decided_at=datetime.fromisoformat(r["decided_at"]) if r["decided_at"] else None,
+            )
+            for r in rows
+        ]
+
+    def get_proposal(self, proposal_id: str) -> PreferenceProposal | None:
+        from .models import PreferenceProposal
+
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM preference_proposals WHERE id = ?", (proposal_id,)).fetchone()
+        if not r:
+            return None
+        return PreferenceProposal(
+            proposal_id=r["id"],
+            kind=r["kind"],
+            payload=json.loads(r["payload"]),
+            reason=r["reason"],
+            status=r["status"],
+            created_at=datetime.fromisoformat(r["created_at"]),
+            decided_at=datetime.fromisoformat(r["decided_at"]) if r["decided_at"] else None,
+        )
 
     # -- retention -----------------------------------------------------------------
     def apply_retention(self) -> int:

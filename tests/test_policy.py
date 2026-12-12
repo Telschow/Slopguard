@@ -232,3 +232,19 @@ def test_same_domain_sender_is_not_trusted(repo, settings) -> None:
     result = p.process(env, execute=False)
     # must NOT be treated as trusted: relevance rule must not be trusted_sender
     assert "trusted_sender" not in result.assessment.relevance.matched_rules
+
+
+def test_info_only_url_signal_does_not_crash_or_flag(repo, settings) -> None:
+    """Regression: only an http:// link (info severity) must not crash aggregation."""
+    p = _pipeline(repo, UserPreferences(), settings=settings)
+    result, _env = _assess(
+        p,
+        "Check this out http://totally-unrelated.org/page",
+        settings=settings,
+        sender="friend@x.example",
+        known_contact=True,
+    )
+    assert result.assessment.fraud_risk.level in (
+        "no_identified_risk_indicators",
+        "low",
+    )

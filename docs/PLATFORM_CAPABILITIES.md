@@ -15,12 +15,13 @@ restore_state`
 |---|---|---|---|
 | `manual` | user-pasted text | read_metadata, read_content | No provider → no mutation capabilities |
 | `mock` | synthetic JSONL inbox | read_metadata, read_content, read_context, apply_labels, move_messages, archive, mark_read, quarantine, block_sender, create_draft | **Never declares `send`**; all data synthetic |
+| `gmail` | Gmail (read-only) | read_metadata, read_content, read_context | **No mutation capabilities, ever** (gmail.readonly scope); incremental historyId sync + dedup; refresh token in OS keychain; NEVER connected to a live account in this repo |
 
 ## Roadmap channels (not implemented; verification status)
 
 | Channel | Official approach | Read content? | Mutations? | Status |
 |---|---|---|---|---|
-| Gmail | Gmail API + OAuth, minimal scopes | yes (read-only scope) | labels/move/archive/mark-read with modify scope | unverified this iteration; P1 read-only first |
+| Gmail | Gmail API + OAuth, `gmail.readonly` only | yes (read-only scope) | none via this adapter (executor would refuse) | **adapter implemented + tested; never connected to a live account** |
 | Outlook/Hotmail | Microsoft Graph + OAuth | yes | similar | unverified |
 | Other IMAP | IMAP + SMTP | yes | limited (flags, move) | unverified |
 | Telegram | Bot API (only bot chats) / MTProto client libs (ToS-sensitive) | partial | limited | unverified |

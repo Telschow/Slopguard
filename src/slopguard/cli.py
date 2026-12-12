@@ -168,6 +168,164 @@ def cmd_capabilities(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_demo(args: argparse.Namespace, settings: Settings) -> int:
+    """Deterministic demo: same synthetic messages scored under one profile."""
+    import json as _json
+
+    from .profiles import BUILTIN_PROFILES
+
+    profile = BUILTIN_PROFILES.get(args.profile)
+    if profile is None:
+        print(f"unknown profile {args.profile!r}; choose from: {', '.join(BUILTIN_PROFILES)}", file=sys.stderr)
+        return 2
+    repo = Repository(settings.db_path)
+    from .adapters.manual import ManualAdapter, normalize_text_envelope
+    from .inference import NullProvider
+
+    pipeline = Pipeline(ManualAdapter(), repo, UserPreferences(), provider=NullProvider(), profile=profile)
+    demo_path = Path(__file__).resolve().parents[2] / "examples" / "demo_messages.jsonl"
+    rows = [_json.loads(line) for line in demo_path.read_text().splitlines() if line.strip()]
+    print(
+        f"SYNTHETIC DEMO — {len(rows)} synthetic messages scored as: {profile.name} (deterministic, no LLM, no network)"
+    )
+    print(f"{'id':9s} {'relevance':9s} {'fraud':28s} {'importance':22s} {'action':20s} subject")
+    for raw in rows:
+        env = normalize_text_envelope(
+            raw["text"],
+            sender=raw.get("sender"),
+            subject=raw.get("subject"),
+            settings=settings,
+            known_contact=raw.get("known_contact"),
+        )
+        r = pipeline.process(env, execute=False)
+        print(
+            f"{raw['id']:9s} {r.assessment.relevance.level:9s} {r.assessment.fraud_risk.level:28s} "
+            f"{r.assessment.importance.category:22s} {r.decision.proposed_action.action:20s} {raw.get('subject', '')}"
+        )
+    repo.close()
+    return 0
+
+
+def cmd_gmail_auth(args: argparse.Namespace, settings: Settings) -> int:
+    """Run the OAuth loopback flow ONCE. Requires --credentials and --authorize."""
+    if not args.authorize:
+        print(
+            "Refusing to start OAuth: pass --authorize to explicitly authorize the "
+            "read-only (gmail.readonly) consent flow.",
+            file=sys.stderr,
+        )
+        return 2
+    from pathlib import Path as _P
+
+    from .adapters.gmail import KeyringTokenStore, run_oauth_flow
+
+    cred = _P(args.credentials)
+    if not cred.exists():
+        print(f"credentials file not found: {cred}", file=sys.stderr)
+        return 2
+    print("Opening browser for Google consent (scope: gmail.readonly only)...")
+    refresh = run_oauth_flow(cred, port=args.port)
+    KeyringTokenStore().save(refresh)
+    print("Refresh token stored in the OS keychain (never on disk). Done.")
+    return 0
+
+
+def cmd_gmail_sync(args: argparse.Namespace, settings: Settings) -> int:
+    """Read-only incremental sync from Gmail. Requires prior gmail-auth and --credentials.
+
+    Observe-only is mandatory: the gmail adapter declares no mutation capabilities.
+    """
+    from pathlib import Path as _P
+
+    from .adapters.gmail import GmailAdapter
+
+    if not args.authorize:
+        print(
+            "Refusing to access a live Gmail account: pass --authorize to explicitly authorize read-only access.",
+            file=sys.stderr,
+        )
+        return 2
+    cred = _P(args.credentials)
+    if not cred.exists():
+        print(f"credentials file not found: {cred}", file=sys.stderr)
+        return 2
+    repo = Repository(
+        settings.db_path, store_bodies=settings.store_message_bodies, retention_days=settings.retention_days
+    )
+    prefs = _load_prefs(repo, settings)
+    adapter = GmailAdapter(cred)
+    pipeline = Pipeline(adapter, repo, prefs)
+
+    # incremental sync via persisted historyId
+    history_id = None
+    row = None
+
+    with repo._lock:
+        row = repo._conn.execute("SELECT value FROM preferences WHERE key = 'gmail_history_id'").fetchone()
+    history_id = row["value"] if row else None
+
+    if history_id and not args.full:
+        ids, new_history = adapter.list_history(history_id, max_results=args.max)
+        print(f"incremental sync since historyId={history_id}: {len(ids)} changed messages")
+    else:
+        ids, new_history = adapter.list_message_ids(max_results=args.max)
+        print(f"full list: {len(ids)} messages in inbox")
+
+    seen, skipped = 0, 0
+    for mid in ids:
+        if repo.get_message(f"gmail-{mid}") is not None:
+            skipped += 1  # dedup
+            continue
+        env = adapter.fetch_one(mid)
+        pipeline.process(env, execute=True)  # executor: observe-only/kill-switch -> refused
+        seen += 1
+    if new_history:
+        with repo._lock, repo._conn:
+            repo._conn.execute(
+                "INSERT OR REPLACE INTO preferences (key, value) VALUES ('gmail_history_id', ?)",
+                (str(new_history),),
+            )
+    repo.audit("gmail_sync", detail=f"seen={seen} skipped_dup={skipped} history={new_history}")
+    print(f"processed={seen} duplicates_skipped={skipped}")
+    repo.close()
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
+    """Phase-6 evaluation on the FROZEN held-out set (benchmarks/eval/)."""
+    from .evalrunner import run_eval
+
+    eval_dir = Path(__file__).resolve().parents[2] / "benchmarks" / "eval"
+    reports_dir = eval_dir / "reports"
+    db_path = Path(args.db) if args.db else settings.db_path.parent / "eval.db"
+    use_llm = settings.inference_provider != "none"
+    report = run_eval(eval_dir, reports_dir, db_path, settings, use_llm=use_llm)
+    print(
+        f"frozen eval: {report['frozen_dataset']['count']} cases "
+        f"(sha256 {report['frozen_dataset']['sha256'][:12]}...), llm_available={report['llm_available']}"
+    )
+    for key, cfg in report["configs"].items():
+        if cfg["status"] != "executed":
+            print(f"{key:32s} UNAVAILABLE: {cfg.get('reason')}")
+            continue
+        f = cfg["metrics"]["fraud_flagging"]
+        u = cfg["metrics"]["unwanted"]
+        inf = cfg["inference"]
+        print(
+            f"{key:32s} fraud P={f['precision']} R={f['recall']} F1={f['f1']} FPR={f['fpr']} "
+            f"| unwanted F1={u['f1']} | suppressed={cfg['metrics']['important_message_suppression_count']} "
+            f"| abstain={cfg['metrics']['abstention_rate']} | avg={cfg['latency_ms']['avg']}ms "
+            f"| tok in/out={inf['input_tokens']}/{inf['output_tokens']}"
+        )
+    for pid, p in report["personalization"].items():
+        print(
+            f"personalization {pid:8s} agreement={p['relevance_agreement']} on {p['cases_with_profile_labels']} cases"
+        )
+    print(f"fraud independent of profile: {report['fraud_independent_of_profile']}")
+    print(f"report: {reports_dir / 'latest.md'}")
+    return 0
+
+
 def cmd_evaluation(args: argparse.Namespace, settings: Settings) -> int:
     report = latest_report(settings.benchmark_reports_dir)
     if report is None:
@@ -218,6 +376,27 @@ def build_parser() -> argparse.ArgumentParser:
 
     c = sub.add_parser("capabilities", help="show adapter capability discovery")
     c.set_defaults(func=cmd_capabilities)
+
+    d = sub.add_parser("demo", help="run the synthetic demo under a relevance profile")
+    d.add_argument("--profile", default="pm", choices=["pm", "ai_eng", "founder"])
+    d.set_defaults(func=cmd_demo)
+
+    ga = sub.add_parser("gmail-auth", help="one-time OAuth consent (gmail.readonly scope only)")
+    ga.add_argument("--credentials", required=True, help="path to Google OAuth client secret JSON")
+    ga.add_argument("--authorize", action="store_true", help="explicit authorization flag")
+    ga.add_argument("--port", type=int, default=8788)
+    ga.set_defaults(func=cmd_gmail_auth)
+
+    gs = sub.add_parser("gmail-sync", help="read-only incremental sync from Gmail (observe-only)")
+    gs.add_argument("--credentials", required=True)
+    gs.add_argument("--authorize", action="store_true", help="explicit authorization to read the live account")
+    gs.add_argument("--max", type=int, default=50)
+    gs.add_argument("--full", action="store_true", help="ignore stored historyId, list inbox")
+    gs.set_defaults(func=cmd_gmail_sync)
+
+    ev = sub.add_parser("eval", help="run the frozen held-out evaluation (4 configs)")
+    ev.add_argument("--db", help="scratch db path for the eval run")
+    ev.set_defaults(func=cmd_eval)
 
     e = sub.add_parser("evaluation", help="print the latest benchmark metrics")
     e.set_defaults(func=cmd_evaluation)

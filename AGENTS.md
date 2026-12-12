@@ -50,8 +50,10 @@ uv run pytest                 # unit + integration + security (46 tests)
 uv run ruff check .           # lint
 uv run ruff format --check .  # format
 uv run mypy src/slopguard     # types
-uv run slopguard benchmark    # reproducible eval; writes benchmarks/reports/
-uv run slopguard serve        # smoke: http://127.0.0.1:8377
+uv run slopguard benchmark    # dev benchmark (benchmarks/fixtures/)
+SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval   # frozen held-out eval (4 configs)
+uv run slopguard demo --profile pm                          # synthetic 3-profile demo
+uv run slopguard serve        # smoke: http://127.0.0.1:8377 (add /queue, /demo)
 ```
 
 ## Definition of done for a change
@@ -70,4 +72,6 @@ fabricated metrics, test results or API capabilities.
 - Never push to the remote or publish without explicit authorization.
 - Never download large models/datasets without telling the user the resource requirements first.
 - Do not modify `benchmarks/fixtures/` without updating `manifest.json` (sha256 + count).
+- `benchmarks/eval/` is the FROZEN held-out set: never tune policy/signals/prompts/thresholds
+  against it. Run it with `uv run slopguard eval`; report results as-run.
 - Do not delete or rewrite unrelated files or git history.

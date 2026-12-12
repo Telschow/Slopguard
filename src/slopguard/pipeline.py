@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from .adapters.base import Adapter
 from .aggregate import aggregate
 from .executor import ActionExecutor
+from .inference.base import InferenceProvider, InferenceResult, NullProvider
 from .models import (
     ActionReceipt,
     Assessment,
@@ -19,6 +20,8 @@ from .models import (
     UserPreferences,
 )
 from .policy import PolicyEngine
+from .profiles import RelevanceProfile
+from .relevance import assess_relevance, assess_relevance_profile
 from .signals import DuplicateIndex, run_signals
 from .storage import Repository
 
@@ -29,6 +32,7 @@ class ProcessResult:
     assessment: Assessment
     decision: PolicyDecision
     receipt: ActionReceipt | None
+    llm: InferenceResult | None = None
 
 
 class Pipeline:
@@ -37,12 +41,24 @@ class Pipeline:
         adapter: Adapter,
         repo: Repository,
         prefs: UserPreferences,
+        *,
+        provider: InferenceProvider | None = None,
+        profile: RelevanceProfile | None = None,
+        inference_max_tokens: int = 512,
+        inference_timeout_s: float = 20.0,
+        use_signals: bool = True,
     ) -> None:
         self.adapter = adapter
         self.repo = repo
         self.prefs = prefs
         self.engine = PolicyEngine(prefs)
         self.executor = ActionExecutor(adapter, prefs, repo)
+        self.provider = provider or NullProvider()
+        self.profile = profile
+        self.profile_context = profile.context_prompt() if profile else None
+        self.inference_max_tokens = inference_max_tokens
+        self.inference_timeout_s = inference_timeout_s
+        self.use_signals = use_signals
 
     def process(
         self,
@@ -58,8 +74,44 @@ class Pipeline:
             message_id=envelope.message_id,
             detail=f"channel={envelope.channel.value}",
         )
-        signals = run_signals(envelope, duplicate_index=duplicate_index)
-        assessment = aggregate(envelope, signals, self.prefs)
+        signals = run_signals(envelope, duplicate_index=duplicate_index) if self.use_signals else []
+        llm_result: InferenceResult | None = None
+        if self.prefs.inference_provider != "none" and self.provider.name != "none":
+            auth = envelope.auth_results
+            auth_summary = f"spf={auth.spf} dkim={auth.dkim} dmarc={auth.dmarc}" if auth else None
+            try:
+                llm_result = self.provider.assess(
+                    sender=envelope.sender,
+                    subject=envelope.subject,
+                    text=envelope.body_text,
+                    urls=envelope.urls,
+                    attachment_names=[a.filename for a in envelope.attachments],
+                    auth_summary=auth_summary,
+                    known_contact=envelope.known_contact,
+                    profile_context=self.profile_context,
+                    max_tokens=self.inference_max_tokens,
+                    timeout_s=self.inference_timeout_s,
+                )
+            except Exception as exc:  # provider must not break the pipeline
+                llm_result = InferenceResult(
+                    provider=self.provider.name,
+                    model="unknown",
+                    abstained=True,
+                    reason=f"provider error: {type(exc).__name__}",
+                )
+            self.repo.audit(
+                "inference_done",
+                message_id=envelope.message_id,
+                detail=f"provider={llm_result.provider} abstained={llm_result.abstained} "
+                f"latency_ms={llm_result.latency_ms:.0f} in_tok={llm_result.input_tokens} "
+                f"out_tok={llm_result.output_tokens}",
+            )
+        relevance = (
+            assess_relevance_profile(envelope, self.profile)
+            if self.profile is not None
+            else assess_relevance(envelope, self.prefs)
+        )
+        assessment = aggregate(envelope, signals, self.prefs, relevance=relevance, llm=llm_result)
         self.repo.save_assessment(assessment)
         decision = self.engine.decide(envelope, assessment, capabilities=self.adapter.describe_capabilities())
         self.repo.save_decision(decision)
@@ -72,7 +124,7 @@ class Pipeline:
         receipt: ActionReceipt | None = None
         if execute:
             receipt = self.executor.execute(decision, envelope, approved=approved)
-        return ProcessResult(envelope, assessment, decision, receipt)
+        return ProcessResult(envelope, assessment, decision, receipt, llm_result)
 
     def process_batch(self, envelopes: list[MessageEnvelope], *, execute: bool = True) -> list[ProcessResult]:
         index = DuplicateIndex()

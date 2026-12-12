@@ -7,6 +7,13 @@
   mock adapter (synthetic data). No real account is connected. Live integrations are a P1/P2 roadmap item.
 </div>
 <form method="post" action="/settings">
+  <label class="small muted">Relevance profile (personalized attention)</label>
+  <select name="active_profile">
+    <option value="">— none (default rules) —</option>
+    {% for pid, p in profiles.items() %}
+    <option value="{{ pid }}" {% if prefs.active_profile == pid %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
   <label class="small muted">Protection mode</label>
   <select name="protection_mode">
     {% for m in ["observe_only","balanced","attention_shield","scam_shield","family_shield","custom"] %}
@@ -30,4 +37,26 @@
   </select>
   <button type="submit">Save</button>
 </form>
+{% if proposals %}
+<h2>Suggested preference changes (from your feedback — review before applying)</h2>
+<table>
+  <tr><th>Suggestion</th><th>Reason</th><th>Actions</th></tr>
+  {% for p in proposals %}
+  <tr>
+    <td class="small"><code>{{ p.kind }}</code> {{ p.payload }}</td>
+    <td class="small muted">{{ p.reason }}</td>
+    <td class="small">
+      <button onclick="decide('{{ p.proposal_id }}','accept')">Accept</button>
+      <button onclick="decide('{{ p.proposal_id }}','reject')">Reject</button>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<script>
+async function decide(id, action) {
+  await fetch('/api/proposals/' + id + '/' + action, {method: 'POST'});
+  location.reload();
+}
+</script>
+{% endif %}
 {% endblock %}

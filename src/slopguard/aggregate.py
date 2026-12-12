@@ -30,6 +30,20 @@ from .relevance import assess_relevance
 
 SEVERITY_RANK: dict[str, int] = {"info": 0, "low": 1, "moderate": 2, "high": 3, "critical": 4}
 
+_FRAUD_ORDER: list[str] = [
+    "no_identified_risk_indicators",
+    "low",
+    "moderate",
+    "high",
+    "critical",
+]
+SEVERITY_RANK_FR: dict[str, int] = {lvl: i for i, lvl in enumerate(_FRAUD_ORDER)}
+
+
+def _fraud_rank(level: str) -> int:
+    return SEVERITY_RANK_FR.get(level, -1)
+
+
 FRAUD_CATEGORIES = {"url", "auth", "content", "attachment", "unicode"}
 # signals that map to fraud risk (content.* with severity >= moderate are fraud-relevant)
 _FRAUD_SIGNAL_PREFIXES = (
@@ -86,7 +100,8 @@ _STRONG_CONTENT_SIGNALS = {
 
 
 def _assess_fraud(signals: list[Signal], envelope: MessageEnvelope, importance: ImportanceClass) -> FraudRiskAssessment:
-    fraud_signals = [s for s in signals if _is_fraud_signal(s)]
+    # info-severity signals are context, not fraud evidence
+    fraud_signals = [s for s in signals if _is_fraud_signal(s) and SEVERITY_RANK[s.severity] >= 1]
     if not fraud_signals:
         # "no identified risk indicators" does NOT mean the message is safe
         return FraudRiskAssessment(
@@ -103,7 +118,7 @@ def _assess_fraud(signals: list[Signal], envelope: MessageEnvelope, importance: 
     has_strong = any(s.signal_id in _STRONG_CONTENT_SIGNALS for s in fraud_signals)
     if (
         envelope.known_contact is True
-        and importance in ("consequential", "potentially_important")
+        and importance == "consequential"
         and not has_technical
         and not has_strong
         and SEVERITY_RANK[top.severity] >= 2
@@ -175,6 +190,8 @@ def aggregate(
     *,
     origin: OriginAssessment | None = None,
     relevance: RelevanceAssessment | None = None,
+    llm: object | None = None,  # InferenceResult; object to avoid import cycle
+    profile_context: str | None = None,
     started: float | None = None,
 ) -> Assessment:
     t0 = started if started is not None else time.perf_counter()
@@ -183,6 +200,42 @@ def aggregate(
     quality = _assess_quality(signals, envelope)
     importance = _assess_importance(signals, envelope, prefs)
     fraud = _assess_fraud(signals, envelope, importance.category)
+
+    # Optional LLM layer: merged deterministically. The LLM can only RAISE fraud risk and
+    # importance (safe direction), fill unknown quality/relevance, and never overrides policy.
+    inference_provider = "none"
+    llm_notes: list[str] = []
+    if llm is not None:
+        from .inference.base import InferenceResult  # local import, avoids cycle
+
+        assert isinstance(llm, InferenceResult)
+        inference_provider = f"{llm.provider}/{llm.model}" if not llm.abstained else llm.provider
+        if llm.abstained:
+            llm_notes.append(f"LLM abstained ({llm.reason[:120]}); deterministic signals only.")
+        elif llm.assessment is not None:
+            a = llm.assessment
+            llm_notes.append(f"LLM intent={a.intent!r} confidence={a.confidence}")
+            if SEVERITY_RANK_FR.get(a.fraud_risk, -1) > _fraud_rank(fraud.level):
+                fraud = FraudRiskAssessment(
+                    level=a.fraud_risk,
+                    contributing_signals=fraud.contributing_signals
+                    + [f"llm:{m}" for m in a.manipulation_indicators[:5]],
+                )
+            if importance.category == "ordinary" and a.importance in (
+                "potentially_important",
+                "consequential",
+            ):
+                importance = ImportanceAssessment(
+                    category=a.importance, reasons=importance.reasons + ["llm_importance"]
+                )
+            if quality.classification == "unknown" and a.quality != "unknown":
+                quality = QualityAssessment(classification=a.quality, reasons=a.reasons[:3] or quality.reasons)
+            if relevance_assessment.level == "unknown" and a.relevance != "unknown":
+                relevance_assessment = RelevanceAssessment(
+                    level=a.relevance, matched_rules=["llm_relevance"] + relevance_assessment.matched_rules
+                )
+            if a.abstain:
+                llm_notes.append(f"LLM abstained on content: {a.abstain_reason or ''}")
 
     abstain = False
     abstain_reason: str | None = None
@@ -196,10 +249,11 @@ def aggregate(
         evidence_signal_count=len(signals),
         abstain=abstain,
         reason=abstain_reason,
-        notes=[
+        notes=llm_notes
+        + [
             "Fraud level 'no_identified_risk_indicators' does not mean the message is safe.",
             "Origin is 'unknown' unless verifiable provenance exists; no statistical "
-            "AI-authorship detection is performed in v0.1.",
+            "AI-authorship detection is performed.",
         ],
     )
 
@@ -235,7 +289,7 @@ def aggregate(
             "slopguard": __version__,
             "signals": "1.0.0",
             "policy": "1.0.0",
-            "inference": "none",
+            "inference": inference_provider,
         },
         origin=origin_assessment,
         quality=quality,
@@ -252,6 +306,6 @@ def aggregate(
         ],
         recommended_verification_steps=verification,
         processing_duration_ms=round(duration_ms, 3),
-        inference_provider="none",
+        inference_provider=inference_provider,
         created_at=utcnow(),
     )

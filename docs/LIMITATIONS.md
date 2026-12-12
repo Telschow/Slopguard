@@ -4,8 +4,9 @@ Honest inventory of what v0.1 is **not**. Updated as the project evolves.
 
 ## Not implemented (planned, see ROADMAP.md)
 
-- Live account integrations (Gmail/Outlook/Telegram/WhatsApp/LinkedIn/SMS) — none in v0.1.
-- LLM-based contextual assessment (P1) — inference provider is `none`.
+- Live Gmail sync is implemented read-only but has NEVER been connected (no OAuth credentials
+  exist on this machine; `gmail-sync` requires `--authorize`). Other channels (Outlook,
+  Telegram, WhatsApp, LinkedIn, SMS) — not implemented.
 - Multimodal analysis: images, screenshots, OCR, PDFs, QR decoding, C2PA provenance, watermarks.
 - Gmail write actions, blocking, sending, draft replies (draft generation exists only as a
   policy proposal on the mock adapter).
@@ -17,6 +18,10 @@ Honest inventory of what v0.1 is **not**. Updated as the project evolves.
 
 - **No AI-authorship detection**: origin is `unknown` unless verifiable provenance exists.
   Deliberate — statistical detectors are unreliable and unfair to non-native writers.
+- LLM layer: adds ~2 s latency and ~$0.0002/message at Small pricing; on the frozen set it did
+  not beat the deterministic baseline on fraud F1 (0.889 vs 0.941) — it caught subtle manipulation
+  the keywords miss (ev-002 at `moderate`) but also produced 1 FP. Hybrid merge only raises fraud,
+  never lowers it.
 - Keyword/phrase signals produce false positives (e.g. a legitimate tax-demand letter flagged
   high — see EVALUATION.md, 1 FP in 30 synthetic cases) and false negatives (sophisticated
   scams without keyword markers).

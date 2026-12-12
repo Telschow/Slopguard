@@ -7,11 +7,12 @@ while observe-only / kill switch are active.
 
 from __future__ import annotations
 
+import os
 import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Form, Request
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -22,6 +23,8 @@ from .adapters.manual import ManualAdapter, normalize_text_envelope
 from .adapters.mock import MockInboxAdapter
 from .benchmark import latest_report
 from .config import Settings
+from .feedback import propose_from_feedback, propose_trusted_relationship
+from .inference import NullProvider, make_provider
 from .models import (
     FeedbackKind,
     ProtectionMode,
@@ -30,6 +33,7 @@ from .models import (
     utcnow,
 )
 from .pipeline import Pipeline
+from .profiles import BUILTIN_PROFILES, RelevanceProfile
 from .storage import Repository
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -69,7 +73,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     def pipeline_for(adapter: Adapter) -> Pipeline:
-        return Pipeline(adapter, repo, load_prefs())
+        prefs = load_prefs()
+        return Pipeline(
+            adapter,
+            repo,
+            prefs,
+            provider=make_provider(settings),
+            profile=resolve_profile(prefs),
+            inference_max_tokens=settings.inference_max_tokens,
+            inference_timeout_s=settings.inference_timeout_s,
+        )
+
+    def resolve_profile(prefs: UserPreferences) -> RelevanceProfile | None:
+        if not prefs.active_profile:
+            return None
+        raw = repo.get_profile(prefs.active_profile)
+        if raw:
+            return RelevanceProfile.model_validate_json(raw)
+        return BUILTIN_PROFILES.get(prefs.active_profile)
 
     from collections.abc import AsyncIterator
     from contextlib import asynccontextmanager
@@ -80,7 +101,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         repo.close()
 
-    app = FastAPI(title="SlopGuard", version=__version__, lifespan=lifespan)
+    def require_token(request: Request) -> None:
+        """When SLOGUARD_API_TOKEN is set, every route requires it (local API hardening)."""
+        token = os.environ.get("SLOGUARD_API_TOKEN")
+        if token and request.headers.get("authorization") != f"Bearer {token}":
+            raise HTTPException(status_code=401, detail="missing or invalid bearer token")
+
+    app = FastAPI(title="SlopGuard", version=__version__, lifespan=lifespan, dependencies=[Depends(require_token)])
     app.state.repo = repo
     app.state.settings = settings
 
@@ -207,7 +234,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         repo.save_feedback(fb)
         repo.audit("feedback", message_id=message_id, detail=f"kind={req.kind.value}")
-        return {"recorded": fb.model_dump(mode="json")}
+        assessment = repo.get_assessment_for_message(message_id)
+        proposal = propose_from_feedback(repo, fb, assessment)
+        env = repo.get_message(message_id)
+        if proposal is None and env is not None:
+            proposal = propose_trusted_relationship(repo, fb, env.sender)
+        return {
+            "recorded": fb.model_dump(mode="json"),
+            "proposal": proposal.model_dump(mode="json") if proposal else None,
+        }
 
     @app.post("/api/decisions/{decision_id}/execute")
     def execute_decision(decision_id: str, approved: bool = False) -> JSONResponse:
@@ -255,6 +290,105 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "limitations": report["limitations"],
             }
         )
+
+    # ------------------------------------------------- profiles & proposals
+    @app.get("/api/profiles")
+    def list_profiles() -> dict[str, Any]:
+        prefs = load_prefs()
+        return {
+            "builtin": {pid: p.model_dump(mode="json") for pid, p in BUILTIN_PROFILES.items()},
+            "custom": repo.list_profiles(),
+            "active": prefs.active_profile,
+        }
+
+    @app.get("/api/proposals")
+    def list_proposals(status: str | None = None) -> dict[str, Any]:
+        return {"proposals": [p.model_dump(mode="json") for p in repo.list_proposals(status)]}
+
+    @app.post("/api/proposals/{proposal_id}/{action}")
+    def decide_proposal(proposal_id: str, action: str) -> JSONResponse:
+        if action not in ("accept", "reject"):
+            return JSONResponse({"error": "action must be accept|reject"}, status_code=400)
+        proposal = repo.get_proposal(proposal_id)
+        if proposal is None or proposal.status != "pending":
+            return JSONResponse({"error": "not found or already decided"}, status_code=404)
+        if action == "accept":
+            prefs = load_prefs()
+            profile = resolve_profile(prefs)
+            if profile is not None:
+                if proposal.kind == "add_interest" and proposal.payload["topic"] not in profile.interests:
+                    profile.interests.append(proposal.payload["topic"])
+                if (
+                    proposal.kind == "add_irrelevant_topic"
+                    and proposal.payload["topic"] not in profile.irrelevant_topics
+                ):
+                    profile.irrelevant_topics.append(proposal.payload["topic"])
+                if (
+                    proposal.kind == "add_trusted_relationship"
+                    and proposal.payload["sender"] not in profile.trusted_relationships
+                ):
+                    profile.trusted_relationships.append(proposal.payload["sender"])
+                repo.save_profile(profile.profile_id, profile.model_dump_json())
+            else:
+                if proposal.kind == "add_interest" and proposal.payload["topic"] not in prefs.relevant_topics:
+                    prefs.relevant_topics.append(proposal.payload["topic"])
+                if (
+                    proposal.kind == "add_irrelevant_topic"
+                    and proposal.payload["topic"] not in prefs.low_priority_topics
+                ):
+                    prefs.low_priority_topics.append(proposal.payload["topic"])
+                if (
+                    proposal.kind == "add_trusted_relationship"
+                    and proposal.payload["sender"] not in prefs.trusted_senders
+                ):
+                    prefs.trusted_senders.append(proposal.payload["sender"])
+                prefs.updated_at = utcnow()
+                repo.save_preferences(prefs)
+        proposal.status = "accepted" if action == "accept" else "rejected"
+        proposal.decided_at = utcnow()
+        repo.save_proposal(proposal)
+        repo.audit("proposal_decided", detail=f"id={proposal_id} action={action} kind={proposal.kind}")
+        return JSONResponse({"proposal": proposal.model_dump(mode="json")})
+
+    @app.post("/api/demo/run")
+    def demo_run(profile: str = "pm") -> JSONResponse:
+        """Deterministic demo: synthetic messages scored under one profile. No LLM, no network."""
+        profile_obj = BUILTIN_PROFILES.get(profile)
+        if profile_obj is None:
+            return JSONResponse({"error": "unknown profile"}, status_code=404)
+        import json as _json
+
+        demo_path = Path(__file__).resolve().parents[2] / "examples" / "demo_messages.jsonl"
+        rows = [_json.loads(line) for line in demo_path.read_text().splitlines() if line.strip()]
+        adapter = ManualAdapter()
+        pipeline = Pipeline(adapter, repo, UserPreferences(), provider=NullProvider(), profile=profile_obj)
+        from .adapters.manual import normalize_text_envelope as _n
+
+        out = []
+        for raw in rows:
+            env = _n(
+                raw["text"],
+                sender=raw.get("sender"),
+                subject=raw.get("subject"),
+                settings=settings,
+                known_contact=raw.get("known_contact"),
+            )
+            r = pipeline.process(env, execute=False)
+            out.append(
+                {
+                    "id": raw["id"],
+                    "subject": raw.get("subject"),
+                    "sender": raw.get("sender"),
+                    "relevance": r.assessment.relevance.level,
+                    "relevance_rules": r.assessment.relevance.matched_rules,
+                    "fraud_risk": r.assessment.fraud_risk.level,
+                    "quality": r.assessment.quality.classification,
+                    "importance": r.assessment.importance.category,
+                    "proposed_action": r.decision.proposed_action.action,
+                    "reason_codes": r.decision.reason_codes,
+                }
+            )
+        return JSONResponse({"profile": profile, "synthetic": True, "llm": False, "results": out})
 
     # ------------------------------------------------------------------ UI
     def _page(request: Request, template: str, **ctx: Any) -> HTMLResponse:
@@ -322,7 +456,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         repo.save_feedback(fb)
         repo.audit("feedback", message_id=message_id, detail=f"kind={kind}")
+        _a = repo.get_assessment_for_message(message_id)
+        _p = propose_from_feedback(repo, fb, _a)
         env = repo.get_message(message_id)
+        if _p is None and env is not None:
+            propose_trusted_relationship(repo, fb, env.sender)
         a = repo.get_assessment_for_message(message_id)
         d = repo.get_decision_for_message(message_id)
         return _page(
@@ -335,9 +473,44 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             notice="Feedback recorded.",
         )
 
+    @app.get("/queue", response_class=HTMLResponse)
+    def queue_page(request: Request) -> HTMLResponse:
+        groups: dict[str, list[dict[str, Any]]] = {
+            "security": [],
+            "attention": [],
+            "low_priority": [],
+            "uncertain": [],
+        }
+        for env in repo.list_messages(200):
+            a = repo.get_assessment_for_message(env.message_id)
+            d = repo.get_decision_for_message(env.message_id)
+            if a is None:
+                continue
+            item = {"env": env, "a": a, "d": d}
+            if a.fraud_risk.level in ("high", "critical"):
+                groups["security"].append(item)
+            elif a.confidence.abstain or (a.origin.classification == "unknown" and a.relevance.level == "unknown"):
+                groups["uncertain"].append(item)
+            elif a.relevance.level == "high" or a.importance.category in ("consequential", "potentially_important"):
+                groups["attention"].append(item)
+            else:
+                groups["low_priority"].append(item)
+        return _page(request, "queue.html", groups=groups, prefs=load_prefs())
+
+    @app.get("/demo", response_class=HTMLResponse)
+    def demo_page(request: Request, profile: str = "pm") -> HTMLResponse:
+        return _page(request, "demo.html", profiles=BUILTIN_PROFILES, profile=profile)
+
     @app.get("/settings", response_class=HTMLResponse)
     def settings_page(request: Request) -> HTMLResponse:
-        return _page(request, "settings.html", prefs=load_prefs(), saved=False)
+        return _page(
+            request,
+            "settings.html",
+            prefs=load_prefs(),
+            saved=False,
+            proposals=repo.list_proposals("pending"),
+            profiles=BUILTIN_PROFILES,
+        )
 
     @app.post("/settings", response_class=HTMLResponse)
     def settings_submit(
@@ -349,6 +522,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         low_priority_topics: str = Form(""),
         retention_days: int = Form(30),
         response_tone: str = Form("professional"),
+        active_profile: str = Form(""),
     ) -> HTMLResponse:
         prefs = load_prefs()
         prefs.protection_mode = protection_mode  # type: ignore[assignment]
@@ -358,6 +532,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         prefs.low_priority_topics = [s.strip() for s in low_priority_topics.splitlines() if s.strip()]
         prefs.retention_days = retention_days
         prefs.response_tone = response_tone  # type: ignore[assignment]
+        prefs.active_profile = active_profile or None
         prefs.updated_at = utcnow()
         repo.save_preferences(prefs)
         repo.audit("preferences_updated", detail=f"mode={prefs.protection_mode.value}")

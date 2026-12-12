@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from .models import MessageEnvelope, RelevanceAssessment, UserPreferences
+from .profiles import RelevanceProfile
 
 
 def _norm(sender: str | None) -> str:
@@ -51,3 +52,53 @@ def assess_relevance(envelope: MessageEnvelope, prefs: UserPreferences) -> Relev
         return RelevanceAssessment(level="unknown", matched_rules=["no_configured_topic_match"])
 
     return RelevanceAssessment(level="unknown", matched_rules=["no_relevance_rules_configured"])
+
+
+def _hits(text: str, terms: list[str]) -> list[str]:
+    found = []
+    for t in terms:
+        t = t.strip().lower()
+        if t and re.search(r"\b" + re.escape(t) + r"\b", text):
+            found.append(t)
+    return found
+
+
+def assess_relevance_profile(envelope: MessageEnvelope, profile: RelevanceProfile) -> RelevanceAssessment:
+    """Deterministic profile-based relevance. Fraud is intentionally NOT part of this."""
+    sender = _norm(envelope.sender)
+    if sender and any(sender == _norm(s) for s in profile.trusted_relationships):
+        return RelevanceAssessment(level="high", matched_rules=["trusted_relationship"])
+
+    haystack = f"{envelope.subject or ''}\n{envelope.body_text}".lower()
+
+    irrelevant = _hits(haystack, profile.irrelevant_topics)
+    if irrelevant:
+        return RelevanceAssessment(level="low", matched_rules=[f"irrelevant_topic:{t}" for t in irrelevant])
+
+    score = 0
+    rules: list[str] = []
+    for t in _hits(haystack, profile.interests):
+        score += 2
+        rules.append(f"interest:{t}")
+    for t in _hits(haystack, profile.objectives):
+        score += 2
+        rules.append(f"objective:{t}")
+    for t in _hits(haystack, profile.attention_priorities):
+        score += 2
+        rules.append(f"priority:{t}")
+    for t in _hits(haystack, profile.preferred_types):
+        score += 1
+        rules.append(f"preferred_type:{t}")
+    for t in _hits(haystack, [profile.role]):
+        score += 1
+        rules.append(f"role:{t}")
+
+    if score >= 3:
+        return RelevanceAssessment(level="high", matched_rules=rules)
+    if score >= 1:
+        return RelevanceAssessment(level="medium", matched_rules=rules)
+    if not envelope.body_text:
+        return RelevanceAssessment(level="unknown", matched_rules=["no_content"])
+    if envelope.known_contact is False:
+        return RelevanceAssessment(level="low", matched_rules=["no_profile_match_unknown_sender"])
+    return RelevanceAssessment(level="unknown", matched_rules=["no_profile_match"])

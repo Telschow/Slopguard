@@ -9,11 +9,13 @@ executes) actions according to a deterministic policy engine. It is local-first 
 **observe-only by default**: it never modifies an external account unless you explicitly turn
 that on, and even then a global kill switch and per-action permissions apply.
 
-> **v0.1 status: foundation MVP.** Manual text ingestion + a synthetic mock inbox. No live
-> account integrations, no LLM inference, no sending/blocking. See
+> **v0.2 status:** v0.1 foundation + optional Mistral LLM layer (structured output, abstain,
+> deterministic fallback), personalized relevance profiles with reviewable feedback proposals,
+> a Gmail **read-only** adapter (never connected to a live account), an attention-queue UI and
+> a synthetic 3-profile demo. Still observe-only by default; no sending/blocking/hiding. See
 > [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## What it actually does today (v0.1)
+## What it actually does today (v0.2)
 
 - Normalizes any pasted message or synthetic inbox message into a versioned `MessageEnvelope`.
 - Runs deterministic, explainable signals: URL inspection (never fetched), SPF/DKIM/DMARC and
@@ -22,14 +24,23 @@ that on, and even then a global kill switch and per-action permissions apply.
 - Produces a structured `Assessment` with independent dimensions and explicit
   `unknown`/abstain states. **No statistical AI-authorship detection** — origin is `unknown`
   unless verifiable provenance exists.
+- Optional model-agnostic LLM layer (Mistral, via env key only): strict JSON-schema output,
+  512-token budget, 20 s timeout, abstain on any failure, merged deterministically (can only
+  raise fraud/importance, never lower; no authorship classification; no action access).
+- Personalized attention: relevance profiles (PM / AI engineer / founder) + feedback that
+  creates reviewable preference proposals (never auto-applied). Fraud stays profile-independent.
 - A deterministic `PolicyEngine` turns assessments into `PolicyDecision`s with reason codes and
   a decision trace. Consequential messages are never auto-hidden; trusted senders never bypass
   fraud handling.
 - An `ActionExecutor` enforces, in order: decision↔message binding, idempotency, kill switch,
   observe-only mode, per-action permission, adapter capability, explicit approval. Every attempt
   is audit-logged **without message bodies**.
-- SQLite persistence, a minimal web UI (dashboard / inbox review / analyzer / settings /
-  evaluation), a CLI, and a reproducible benchmark over hash-verified synthetic fixtures.
+- SQLite persistence (0600 perms), a minimal web UI (attention queue / dashboard / inbox /
+  analyzer / demo / settings / evaluation; optional bearer-token auth via `SLOGUARD_API_TOKEN`),
+  a CLI, a dev benchmark and a frozen held-out evaluation over hash-verified synthetic fixtures.
+- Gmail read-only adapter: `gmail.readonly` scope, loopback OAuth, refresh token in the OS
+  keychain, incremental sync with dedup. `slopguard gmail-sync` refuses without `--authorize`
+  and has never touched a live account here.
 
 ## Quick start
 
@@ -37,13 +48,15 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync --extra dev            # install dependencies into .venv
-uv run pytest                  # 46 tests: unit + integration + security
+uv run pytest                  # 77 tests: unit + integration + security
 uv run ruff check .            # lint
 uv run mypy src/slopguard      # type check
 uv run slopguard scan          # assess the 12-message synthetic mock inbox
 uv run slopguard analyze --text "paste a message here" --sender someone@example.com
-uv run slopguard benchmark     # reproducible evaluation on 30 synthetic fixtures
-uv run slopguard serve         # web UI + API at http://127.0.0.1:8377
+uv run slopguard demo --profile founder   # same 10 synthetic messages, different relevance
+uv run slopguard benchmark     # dev benchmark (30 synthetic fixtures)
+SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval   # frozen held-out eval (4 configs)
+uv run slopguard serve         # web UI + API at http://127.0.0.1:8377 (try /queue and /demo)
 ```
 
 Configuration: `configs/defaults.yaml` plus optional env vars (see `.env.example`). Database
@@ -74,10 +87,13 @@ instructions. Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 uv run slopguard benchmark     # writes benchmarks/reports/benchmark-<ts>.{json,md} + latest.*
 ```
 
-Latest measured run on the 30 synthetic fixtures (dataset sha256-verified):
-fraud flagging (high/critical) **P=0.93 R=1.00 F1=0.96**, unwanted filtering **P=0.86 R=0.90
-F1=0.88**, abstention 0.0, **important-message suppression 0**. All fixtures are synthetic;
-real-world performance will differ. Methodology: [docs/EVALUATION.md](docs/EVALUATION.md).
+Dev benchmark (30 synthetic fixtures): fraud flagging **P=0.93 R=1.00 F1=0.96**, unwanted
+**P=0.86 R=0.90 F1=0.88**, suppression 0. **Frozen held-out eval (24 challenging cases,
+never tuned against):** deterministic baseline fraud **P=1.00 R=0.89 F1=0.94 FPR=0**;
+hybrid with Mistral LLM **F1=0.89 FPR=0.067**; important-message suppression **0 in all
+configs**; personalization agreement 0.8–1.0 per profile; fraud identical across profiles.
+Full table, latency and cost: [docs/EVALUATION.md](docs/EVALUATION.md). All data synthetic;
+real-world performance will differ.
 
 ## Privacy
 

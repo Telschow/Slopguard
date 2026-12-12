@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Attention queue</h1>
+<p class="muted small">Mode: {{ prefs.protection_mode.value }} · kill switch {{ "ON" if prefs.automation_kill_switch else "OFF" }}. Grouped from real local assessments; nothing leaves this machine.</p>
+
+{% macro msg_row(item) %}
+<tr>
+  <td><a href="/messages/{{ item.env.message_id }}">{{ item.env.subject or item.env.message_id }}</a><br><span class="small muted">{{ item.env.sender or "unknown" }}</span></td>
+  <td class="small">{{ item.a.relevance.level }}</td>
+  <td><span class="badge {% if item.a.fraud_risk.level in ('high','critical') %}b-danger{% elif item.a.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ item.a.fraud_risk.level }}</span></td>
+  <td class="small">{{ item.a.importance.category }}</td>
+  <td class="small">{{ item.d.proposed_action.action if item.d else "—" }}</td>
+  <td class="small muted">{{ item.d.reason_codes | join(", ") if item.d else "" }}</td>
+</tr>
+{% endmacro %}
+
+{% for key, title, cls in [("security", "Security risk — verify before acting", "b-danger"), ("attention", "Deserves your attention", ""), ("low_priority", "Potentially irrelevant / low priority", "b-muted"), ("uncertain", "Uncertain — review manually", "b-warn")] %}
+<h2>{{ title }} <span class="badge {{ cls }}">{{ groups[key] | length }}</span></h2>
+{% if groups[key] %}
+<table>
+  <tr><th>Message</th><th>Relevance</th><th>Fraud risk</th><th>Importance</th><th>Proposed action</th><th>Why</th></tr>
+  {% for item in groups[key] %}{{ msg_row(item) }}{% endfor %}
+</table>
+{% else %}
+<p class="muted small">Nothing here right now.</p>
+{% endif %}
+{% endfor %}
+{% endblock %}

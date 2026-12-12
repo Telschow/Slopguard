@@ -178,6 +178,7 @@ PHRASES: dict[str, dict[str, tuple[tuple[str, ...], str]]] = {
         "en": (
             (
                 "do not call",
+                "don't call",
                 "do not contact",
                 "do not verify",
                 "do not tell",
@@ -190,13 +191,14 @@ PHRASES: dict[str, dict[str, tuple[tuple[str, ...], str]]] = {
             (
                 "rufen sie nicht an",
                 "rufen sie niemanden an",
+                "nicht anrufen",
                 "kontaktieren sie niemanden",
                 "nicht überprüfen",
                 "ihr konto wird gesperrt",
             ),
             "critical",
         ),
-        "es": (("no llame", "no contacte", "no verifique", "su cuenta será bloqueada"), "critical"),
+        "es": (("no llame", "no me llame", "no contacte", "no verifique", "su cuenta será bloqueada"), "critical"),
     },
     "content.investment_offer": {
         "en": (

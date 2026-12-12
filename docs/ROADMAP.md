@@ -6,16 +6,20 @@ Vertical slice: schemas, manual+mock adapters, deterministic signals, aggregatio
 engine, gated executor, SQLite, API+UI, CLI, benchmark, tests, docs. Observe-only, kill switch
 on, inference `none`.
 
-## P1 — after v0.1 is validated
+## P1 — in progress (implemented this phase, unverified against live accounts)
 
-- Optional Mistral API inference provider (structured output, strict schema, no action access).
-- Optional local Ollama provider.
-- Structured LLM assessment layer feeding the same aggregation (never overriding policy).
-- Gmail **read-only** integration (OAuth, minimal scopes, OS keychain). Requires explicit user
-  authorization; never used with private messages without approval.
-- Batch assessment; reply **draft** generation (never auto-send).
-- Broader multilingual fixtures and evaluation.
-- Personalization via explicit deterministic rules only.
+- [x] Mistral API inference provider behind a model-agnostic interface (structured output via
+      JSON schema, 512-token budget, 20 s timeout, abstain-on-any-failure, deterministic
+      fallback, no action access, no authorship field).
+- [ ] Optional local Ollama provider.
+- [x] LLM assessment merged deterministically (can only raise fraud/importance).
+- [x] Gmail **read-only** adapter (gmail.readonly scope, loopback OAuth, refresh token in OS
+      keychain, incremental historyId sync, dedup, retention). Never connected to a live account.
+- [x] Personalized relevance profiles (pm / ai_eng / founder) + feedback → reviewable preference
+      proposals (never auto-applied).
+- [x] Attention queue UI + synthetic 3-profile demo mode (no OAuth, no paid API).
+- [ ] Batch assessment on live Gmail; reply **draft** generation (never auto-send).
+- [ ] Broader multilingual fixtures; human-reviewed labels.
 
 ## P2 — later
 

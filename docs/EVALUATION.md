@@ -60,3 +60,30 @@ timestamp, metrics, per-case results, limitations, and the reproduce command.
 - Failures are preserved and reported, not deleted.
 - Statistical calibration metrics (Brier etc.) are only computed on genuinely probabilistic
   outputs — not on heuristic scores.
+
+## Phase 6 — frozen held-out evaluation (executed 2026-12-12, git see report)
+
+Frozen set: `benchmarks/eval/eval_messages.jsonl` (24 challenging multilingual cases,
+sha256 `e87135cfed89…`, hash-verified before the run). Configs compared on the same set:
+
+| Config | Fraud P | Fraud R | Fraud F1 | FPR | Unwanted F1 | Important suppressed | Abstention | Latency | Tokens in/out | Est. cost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A deterministic baseline | 1.0 | 0.8889 | 0.9412 | 0.0 | 0.9167 | 0 | 0.0 | 0.06 s wall / 24 msgs | 0 | $0 |
+| B LLM-only (mistral) | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | ~1.8 s/call avg | 10033 / 3290 | ~$0.0035 |
+| C hybrid (signals+LLM) | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | ~1.8 s/call avg | 10033 / 3389 | ~$0.0035 |
+| D hybrid + profile (pm) | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | ~2.6 s/call avg | 13081 / 5085 | ~$0.0050 |
+
+Cost derived from official Mistral pricing (mistral.ai/pricing/api, retrieved 2026-12-12:
+Small family $0.15/M input, $0.6/M output) × measured token counts — no invented numbers.
+
+Known per-case errors (hybrid): ev-002 subtle IBAN-change fraud predicted `moderate`
+(not high) = 1 FN; ev-011 prompt-injection newsletter predicted `high` vs label
+`moderate` = 1 FP. Both documented; no tuning was done against the frozen set.
+
+**Personalization** (deterministic profile relevance vs `relevant_to` labels, restricted to
+profile-specific cases; universal messages are handled by the importance dimension instead):
+ai_eng 5/5 = 1.0, pm 4/5 = 0.8, founder 4/5 = 0.8. Fraud level verified identical across all
+profiles (independence invariant).
+
+Reproduce: `SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval`.
+Report: `benchmarks/eval/reports/latest.{json,md}`.

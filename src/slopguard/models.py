@@ -287,8 +287,23 @@ class UserPreferences(StrictModel):
     store_message_bodies: bool = True
     retention_days: int = 30
     inference_provider: str = "none"
+    active_profile: str | None = None  # profile_id from profiles.BUILTIN_PROFILES or DB
     response_tone: Literal["professional", "friendly", "direct", "minimal", "humorous"] = "professional"
     updated_at: datetime = Field(default_factory=utcnow)
+
+
+class PreferenceProposal(StrictModel):
+    """A user-reviewable proposed preference change derived from feedback.
+
+    Never applied automatically — requires explicit accept."""
+
+    proposal_id: str
+    kind: Literal["add_interest", "add_irrelevant_topic", "add_trusted_relationship"]
+    payload: dict[str, Any]
+    reason: str
+    status: Literal["pending", "accepted", "rejected"] = "pending"
+    created_at: datetime = Field(default_factory=utcnow)
+    decided_at: datetime | None = None
 
 
 # ---------------------------------------------------------------------------

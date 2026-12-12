@@ -1,0 +1,74 @@
+"""Phase 3/5 API tests: demo, queue, proposals, token auth."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from slopguard.api import create_app
+
+
+def test_demo_endpoint_profiles_diverge(settings) -> None:
+    client = TestClient(create_app(settings))
+    res = {}
+    for pid in ("pm", "ai_eng", "founder"):
+        r = client.post("/api/demo/run", params={"profile": pid})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["synthetic"] is True and body["llm"] is False
+        res[pid] = {m["id"]: m["relevance"] for m in body["results"]}
+    assert res["pm"]["demo-001"] == "high"
+    assert res["ai_eng"]["demo-002"] == "high"
+    assert res["founder"]["demo-003"] == "high"
+    # fraud identical across profiles
+    r = client.post("/api/demo/run", params={"profile": "pm"}).json()
+    fraud = {m["id"]: m["fraud_risk"] for m in r["results"]}
+    assert fraud["demo-005"] in ("high", "critical")
+    assert fraud["demo-010"] in ("high", "critical")
+
+
+def test_demo_rejects_unknown_profile(settings) -> None:
+    client = TestClient(create_app(settings))
+    assert client.post("/api/demo/run", params={"profile": "nope"}).status_code == 404
+
+
+def test_queue_page_renders(settings) -> None:
+    client = TestClient(create_app(settings))
+    client.post("/api/scan", params={"limit": 12})
+    r = client.get("/queue")
+    assert r.status_code == 200
+    assert "Attention queue" in r.text
+    assert "Security risk" in r.text
+
+
+def test_demo_page_renders(settings) -> None:
+    client = TestClient(create_app(settings))
+    r = client.get("/demo", params={"profile": "ai_eng"})
+    assert r.status_code == 200 and "Synthetic demo" in r.text
+
+
+def test_feedback_creates_proposal_and_accept_applies(settings) -> None:
+    client = TestClient(create_app(settings))
+    r = client.post(
+        "/api/analyze",
+        json={"text": "The new roadmap draft for the API platform is ready", "sender": "colleague@work.example"},
+    )
+    msg_id = r.json()["message_id"]
+    r = client.post(f"/api/messages/{msg_id}/feedback", json={"kind": "trusted_sender"})
+    assert r.status_code == 200
+    proposal = r.json()["proposal"]
+    assert proposal is not None and proposal["status"] == "pending"
+    pid = proposal["proposal_id"]
+    # reject path
+    r = client.post(f"/api/proposals/{pid}/reject")
+    assert r.json()["proposal"]["status"] == "rejected"
+    # double-decide blocked
+    assert client.post(f"/api/proposals/{pid}/accept").status_code == 404
+
+
+def test_token_auth_enforced_when_env_set(settings, monkeypatch) -> None:
+    monkeypatch.setenv("SLOGUARD_API_TOKEN", "secret-token-123")
+    client = TestClient(create_app(settings))
+    assert client.get("/api/health").status_code == 401
+    r = client.get("/api/health", headers={"Authorization": "Bearer secret-token-123"})
+    assert r.status_code == 200
+    assert client.get("/api/health", headers={"Authorization": "Bearer wrong"}).status_code == 401

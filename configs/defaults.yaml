@@ -6,7 +6,11 @@ retention_days: 30
 max_message_bytes: 262144  # 256 KiB input limit per message
 
 inference:
-  provider: none  # v0.1: deterministic analysis only. P1 adds optional providers.
+  provider: none  # none | mistral. "none" = deterministic only (default, offline).
+  model: mistral-small-latest
+  max_tokens: 512      # hard output budget per assessment
+  timeout_s: 20        # hard timeout; failure -> abstain, deterministic fallback applies
+  api_key_env: MISTRAL_API_KEY  # read from environment only; never logged or stored
 
 database:
   # Resolved at runtime: $SLOGUARD_DB_PATH if set, else ~/.slopguard/slopguard.db

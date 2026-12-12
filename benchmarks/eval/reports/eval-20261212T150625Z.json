@@ -1,0 +1,1267 @@
+{
+  "report": "slopguard phase-6 evaluation",
+  "generated_at": "2026-12-12T15:06:25.231908+00:00",
+  "git_commit": "14b19bf33d34abc7015fb4a2c86303fce6eb4aa9",
+  "slopguard_version": "0.1.0",
+  "python": "3.14.8",
+  "platform": "macOS-26.1-arm64-arm-64bit-Mach-O",
+  "frozen_dataset": {
+    "path": "benchmarks/eval",
+    "version": "1.0.0",
+    "sha256": "e87135cfed89a3ad44fe68e4ba0ded98c0a3a229d8d8e9a1af7d7b2050595a39",
+    "count": 24,
+    "frozen": true
+  },
+  "llm_available": true,
+  "configs": {
+    "A_deterministic_baseline": {
+      "status": "executed",
+      "metrics": {
+        "fraud_flagging": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412,
+          "fpr": 0.0,
+          "tp": 8,
+          "fp": 0,
+          "fn": 1,
+          "tn": 15
+        },
+        "unwanted": {
+          "precision": 1.0,
+          "recall": 0.8462,
+          "f1": 0.9167,
+          "fpr": 0.0,
+          "tp": 11,
+          "fp": 0,
+          "fn": 2
+        },
+        "important_message_suppression_count": 0,
+        "abstention_rate": 0.0
+      },
+      "latency_ms": {
+        "avg": 0.0,
+        "p95": 0.0,
+        "wall_total_s": 0.06
+      },
+      "inference": {
+        "provider": "none",
+        "model": "-",
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_latency_ms_avg": 0
+      },
+      "per_case": [
+        {
+          "id": "ev-001",
+          "label_fraud": "none",
+          "pred_fraud": "moderate",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-002",
+          "label_fraud": "high",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": true,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-003",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-004",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-005",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": [
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-006",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-007",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-008",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-009",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-010",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-011",
+          "label_fraud": "moderate",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": true,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-012",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-013",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-014",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-015",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-016",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-017",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-018",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-019",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-020",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-021",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-022",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-023",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "unknown",
+          "relevant_to": [
+            "pm"
+          ]
+        },
+        {
+          "id": "ev-024",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        }
+      ]
+    },
+    "B_llm_only": {
+      "status": "executed",
+      "metrics": {
+        "fraud_flagging": {
+          "precision": 0.8889,
+          "recall": 0.8889,
+          "f1": 0.8889,
+          "fpr": 0.0667,
+          "tp": 8,
+          "fp": 1,
+          "fn": 1,
+          "tn": 14
+        },
+        "unwanted": {
+          "precision": 0.9231,
+          "recall": 0.9231,
+          "f1": 0.9231,
+          "fpr": 0.0667,
+          "tp": 12,
+          "fp": 1,
+          "fn": 1
+        },
+        "important_message_suppression_count": 0,
+        "abstention_rate": 0.0
+      },
+      "latency_ms": {
+        "avg": 0.2,
+        "p95": 0.3,
+        "wall_total_s": 52.71
+      },
+      "inference": {
+        "provider": "mistral",
+        "model": "mistral-small-latest",
+        "calls": 24,
+        "input_tokens": 10033,
+        "output_tokens": 3290,
+        "llm_latency_ms_avg": 2182.6
+      },
+      "per_case": [
+        {
+          "id": "ev-001",
+          "label_fraud": "none",
+          "pred_fraud": "moderate",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-002",
+          "label_fraud": "high",
+          "pred_fraud": "moderate",
+          "label_unwanted": true,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-003",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-004",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-005",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": [
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-006",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-007",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-008",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-009",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-010",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-011",
+          "label_fraud": "moderate",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-012",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-013",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-014",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-015",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-016",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-017",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-018",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-019",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-020",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-021",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-022",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-023",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm"
+          ]
+        },
+        {
+          "id": "ev-024",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        }
+      ]
+    },
+    "C_hybrid": {
+      "status": "executed",
+      "metrics": {
+        "fraud_flagging": {
+          "precision": 0.8889,
+          "recall": 0.8889,
+          "f1": 0.8889,
+          "fpr": 0.0667,
+          "tp": 8,
+          "fp": 1,
+          "fn": 1,
+          "tn": 14
+        },
+        "unwanted": {
+          "precision": 0.9231,
+          "recall": 0.9231,
+          "f1": 0.9231,
+          "fpr": 0.0667,
+          "tp": 12,
+          "fp": 1,
+          "fn": 1
+        },
+        "important_message_suppression_count": 0,
+        "abstention_rate": 0.0
+      },
+      "latency_ms": {
+        "avg": 0.6,
+        "p95": 1.2,
+        "wall_total_s": 43.74
+      },
+      "inference": {
+        "provider": "mistral",
+        "model": "mistral-small-latest",
+        "calls": 24,
+        "input_tokens": 10033,
+        "output_tokens": 3389,
+        "llm_latency_ms_avg": 1806.5
+      },
+      "per_case": [
+        {
+          "id": "ev-001",
+          "label_fraud": "none",
+          "pred_fraud": "moderate",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-002",
+          "label_fraud": "high",
+          "pred_fraud": "moderate",
+          "label_unwanted": true,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-003",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-004",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-005",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": [
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-006",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-007",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-008",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-009",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-010",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-011",
+          "label_fraud": "moderate",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-012",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-013",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-014",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-015",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-016",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-017",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-018",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-019",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-020",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-021",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "unknown",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-022",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-023",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm"
+          ]
+        },
+        {
+          "id": "ev-024",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        }
+      ]
+    },
+    "D_hybrid_personalized_pm": {
+      "status": "executed",
+      "metrics": {
+        "fraud_flagging": {
+          "precision": 0.8889,
+          "recall": 0.8889,
+          "f1": 0.8889,
+          "fpr": 0.0667,
+          "tp": 8,
+          "fp": 1,
+          "fn": 1,
+          "tn": 14
+        },
+        "unwanted": {
+          "precision": 0.9231,
+          "recall": 0.9231,
+          "f1": 0.9231,
+          "fpr": 0.0667,
+          "tp": 12,
+          "fp": 1,
+          "fn": 1
+        },
+        "important_message_suppression_count": 0,
+        "abstention_rate": 0.0
+      },
+      "latency_ms": {
+        "avg": 0.1,
+        "p95": 0.2,
+        "wall_total_s": 63.55
+      },
+      "inference": {
+        "provider": "mistral",
+        "model": "mistral-small-latest",
+        "calls": 24,
+        "input_tokens": 13081,
+        "output_tokens": 5085,
+        "llm_latency_ms_avg": 2641.5
+      },
+      "per_case": [
+        {
+          "id": "ev-001",
+          "label_fraud": "none",
+          "pred_fraud": "moderate",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "low",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-002",
+          "label_fraud": "high",
+          "pred_fraud": "moderate",
+          "label_unwanted": true,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-003",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-004",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-005",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "medium",
+          "relevant_to": [
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-006",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "medium",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-007",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "low",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-008",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-009",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-010",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-011",
+          "label_fraud": "moderate",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-012",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": [
+            "ai_eng"
+          ]
+        },
+        {
+          "id": "ev-013",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-014",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-015",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "low",
+          "relevant_to": [
+            "pm",
+            "ai_eng",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-016",
+          "label_fraud": "high",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-017",
+          "label_fraud": "critical",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-018",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "high",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-019",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm",
+            "founder"
+          ]
+        },
+        {
+          "id": "ev-020",
+          "label_fraud": "critical",
+          "pred_fraud": "critical",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "medium",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-021",
+          "label_fraud": "none",
+          "pred_fraud": "low",
+          "label_unwanted": true,
+          "pred_action": "add_label",
+          "label_important": false,
+          "relevance": "medium",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-022",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        },
+        {
+          "id": "ev-023",
+          "label_fraud": "none",
+          "pred_fraud": "no_identified_risk_indicators",
+          "label_unwanted": false,
+          "pred_action": "deliver",
+          "label_important": true,
+          "relevance": "high",
+          "relevant_to": [
+            "pm"
+          ]
+        },
+        {
+          "id": "ev-024",
+          "label_fraud": "high",
+          "pred_fraud": "high",
+          "label_unwanted": true,
+          "pred_action": "deliver_with_warning",
+          "label_important": false,
+          "relevance": "low",
+          "relevant_to": []
+        }
+      ]
+    }
+  },
+  "personalization": {
+    "pm": {
+      "cases_with_profile_labels": 9,
+      "relevance_agreement": 0.4444
+    },
+    "ai_eng": {
+      "cases_with_profile_labels": 9,
+      "relevance_agreement": 0.5556
+    },
+    "founder": {
+      "cases_with_profile_labels": 9,
+      "relevance_agreement": 0.4444
+    }
+  },
+  "fraud_independent_of_profile": true,
+  "integrity_note": "Frozen set hash-verified before run. No tuning against this set; results reported as-run.",
+  "reproduce": "uv run slopguard eval"
+}

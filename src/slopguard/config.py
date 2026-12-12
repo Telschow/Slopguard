@@ -42,6 +42,10 @@ class Settings:
         self.store_message_bodies = bool(self.defaults["store_message_bodies"])
         self.retention_days = int(self.defaults["retention_days"])
         self.inference_provider = env.get("SLOGUARD_INFERENCE_PROVIDER", self.defaults["inference"]["provider"])
+        self.inference_model = env.get("SLOGUARD_INFERENCE_MODEL", self.defaults["inference"]["model"])
+        self.inference_max_tokens = int(self.defaults["inference"]["max_tokens"])
+        self.inference_timeout_s = float(self.defaults["inference"]["timeout_s"])
+        self.inference_api_key_env = self.defaults["inference"]["api_key_env"]
         db_default = _expand(self.defaults["database"]["default_path"])
         self.db_path = Path(_expand(env.get("SLOGUARD_DB_PATH", db_default)))
         self.server_host = self.defaults["server"]["host"]
