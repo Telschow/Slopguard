@@ -47,6 +47,7 @@ class Pipeline:
         inference_max_tokens: int = 512,
         inference_timeout_s: float = 20.0,
         use_signals: bool = True,
+        settings: object | None = None,
     ) -> None:
         self.adapter = adapter
         self.repo = repo
@@ -59,6 +60,10 @@ class Pipeline:
         self.inference_max_tokens = inference_max_tokens
         self.inference_timeout_s = inference_timeout_s
         self.use_signals = use_signals
+        self._settings = settings
+        self.allow_cloud_real_content = (
+            getattr(settings, "allow_cloud_real_content", False) if settings is not None else False
+        )
 
     def process(
         self,
@@ -76,7 +81,38 @@ class Pipeline:
         )
         signals = run_signals(envelope, duplicate_index=duplicate_index) if self.use_signals else []
         llm_result: InferenceResult | None = None
-        if self.prefs.inference_provider != "none" and self.provider.name != "none":
+        settings_routing = getattr(self, "_settings", None)
+        routing_mode = getattr(settings_routing, "inference_routing", "adaptive") if settings_routing else "adaptive"
+        llm_allowed = self.prefs.inference_provider != "none" and self.provider.name != "none"
+        # Phase 4 gate: real account content never goes to a cloud model unless explicitly enabled
+        if llm_allowed and envelope.channel.value == "email" and not self.allow_cloud_real_content:
+            llm_allowed = False
+            llm_skip_reason = "cloud inference with real account content is disabled (opt-in required)"
+        else:
+            llm_skip_reason = ""
+        routing: dict | None = None
+        if llm_allowed and routing_mode == "never":
+            llm_allowed = False
+            llm_skip_reason = "routing mode is 'never'"
+        if llm_allowed and routing_mode == "adaptive":
+            from .router import route as _route
+
+            det_prelim = aggregate(
+                envelope,
+                signals,
+                self.prefs,
+                relevance=(
+                    assess_relevance_profile(envelope, self.profile)
+                    if self.profile is not None
+                    else assess_relevance(envelope, self.prefs)
+                ),
+            )
+            routing_decision = _route(envelope, signals, det_prelim)
+            routing = routing_decision.model_dump(mode="json")
+            if not routing_decision.route_to_llm:
+                llm_allowed = False
+                llm_skip_reason = "router: " + "; ".join(routing_decision.reasons)
+        if llm_allowed:
             auth = envelope.auth_results
             auth_summary = f"spf={auth.spf} dkim={auth.dkim} dmarc={auth.dmarc}" if auth else None
             try:
@@ -112,6 +148,10 @@ class Pipeline:
             else assess_relevance(envelope, self.prefs)
         )
         assessment = aggregate(envelope, signals, self.prefs, relevance=relevance, llm=llm_result)
+        if routing is not None:
+            assessment.llm_routing = routing
+        elif llm_skip_reason:
+            assessment.llm_routing = {"route_to_llm": False, "reasons": [llm_skip_reason], "evidence_summary": {}}
         self.repo.save_assessment(assessment)
         decision = self.engine.decide(envelope, assessment, capabilities=self.adapter.describe_capabilities())
         self.repo.save_decision(decision)

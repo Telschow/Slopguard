@@ -46,6 +46,12 @@ class Settings:
         self.inference_max_tokens = int(self.defaults["inference"]["max_tokens"])
         self.inference_timeout_s = float(self.defaults["inference"]["timeout_s"])
         self.inference_api_key_env = self.defaults["inference"]["api_key_env"]
+        self.inference_routing = env.get("SLOGUARD_INFERENCE_ROUTING", self.defaults["inference"]["routing"])
+        self.allow_cloud_real_content = env.get(
+            "SLOGUARD_ALLOW_CLOUD_REAL_CONTENT",
+            str(self.defaults["inference"]["allow_cloud_inference_with_real_content"]),
+        ).lower() in ("1", "true", "yes")
+        self.llm_redaction = self.defaults["inference"]["llm_redaction"]
         db_default = _expand(self.defaults["database"]["default_path"])
         self.db_path = Path(_expand(env.get("SLOGUARD_DB_PATH", db_default)))
         self.server_host = self.defaults["server"]["host"]

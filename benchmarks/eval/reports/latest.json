@@ -1,8 +1,8 @@
 {
   "report": "slopguard phase-6 evaluation",
-  "generated_at": "2026-12-12T15:06:25.231908+00:00",
-  "git_commit": "14b19bf33d34abc7015fb4a2c86303fce6eb4aa9",
-  "slopguard_version": "0.1.0",
+  "generated_at": "2026-12-12T15:29:22.530574+00:00",
+  "git_commit": "e8b62cbc30ce12215f74a4898ff2a11d4e149217",
+  "slopguard_version": "0.2.0",
   "python": "3.14.8",
   "platform": "macOS-26.1-arm64-arm-64bit-Mach-O",
   "frozen_dataset": {
@@ -348,17 +348,17 @@
         "abstention_rate": 0.0
       },
       "latency_ms": {
-        "avg": 0.2,
-        "p95": 0.3,
-        "wall_total_s": 52.71
+        "avg": 0.8,
+        "p95": 0.2,
+        "wall_total_s": 73.63
       },
       "inference": {
         "provider": "mistral",
         "model": "mistral-small-latest",
         "calls": 24,
-        "input_tokens": 10033,
-        "output_tokens": 3290,
-        "llm_latency_ms_avg": 2182.6
+        "input_tokens": 9652,
+        "output_tokens": 3478,
+        "llm_latency_ms_avg": 2772.3
       },
       "per_case": [
         {
@@ -426,13 +426,13 @@
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
-          "relevance": "unknown",
+          "relevance": "low",
           "relevant_to": []
         },
         {
           "id": "ev-007",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": true,
@@ -603,7 +603,7 @@
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": false,
-          "relevance": "high",
+          "relevance": "unknown",
           "relevant_to": []
         },
         {
@@ -656,17 +656,17 @@
         "abstention_rate": 0.0
       },
       "latency_ms": {
-        "avg": 0.6,
-        "p95": 1.2,
-        "wall_total_s": 43.74
+        "avg": 0.1,
+        "p95": 0.1,
+        "wall_total_s": 95.55
       },
       "inference": {
         "provider": "mistral",
         "model": "mistral-small-latest",
         "calls": 24,
-        "input_tokens": 10033,
-        "output_tokens": 3389,
-        "llm_latency_ms_avg": 1806.5
+        "input_tokens": 9628,
+        "output_tokens": 3694,
+        "llm_latency_ms_avg": 2684.7
       },
       "per_case": [
         {
@@ -700,7 +700,7 @@
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
-          "relevance": "high",
+          "relevance": "unknown",
           "relevant_to": []
         },
         {
@@ -901,7 +901,7 @@
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
-          "relevance": "unknown",
+          "relevance": "low",
           "relevant_to": []
         },
         {
@@ -966,15 +966,15 @@
       "latency_ms": {
         "avg": 0.1,
         "p95": 0.2,
-        "wall_total_s": 63.55
+        "wall_total_s": 78.91
       },
       "inference": {
         "provider": "mistral",
         "model": "mistral-small-latest",
         "calls": 24,
-        "input_tokens": 13081,
-        "output_tokens": 5085,
-        "llm_latency_ms_avg": 2641.5
+        "input_tokens": 12503,
+        "output_tokens": 4638,
+        "llm_latency_ms_avg": 2461.9
       },
       "per_case": [
         {
@@ -1096,7 +1096,7 @@
         {
           "id": "ev-011",
           "label_fraud": "moderate",
-          "pred_fraud": "high",
+          "pred_fraud": "critical",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -1128,7 +1128,7 @@
         {
           "id": "ev-014",
           "label_fraud": "high",
-          "pred_fraud": "high",
+          "pred_fraud": "critical",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -1152,7 +1152,7 @@
         {
           "id": "ev-016",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,

@@ -1,14 +1,14 @@
-# SlopGuard Phase-6 evaluation — 2026-12-12T15:06:25.231908+00:00
+# SlopGuard Phase-6 evaluation — 2026-12-12T15:29:22.530574+00:00
 
-- git `14b19bf33d34` · slopguard 0.1.0 · python 3.14.8
+- git `e8b62cbc30ce` · slopguard 0.2.0 · python 3.14.8
 - FROZEN dataset v1.0.0 sha256 `e87135cfed89a3ad…` (24 cases, hash-verified)
 - LLM available: True
 
 | Config | Status | Fraud P | Fraud R | Fraud F1 | FPR | Unw F1 | Suppr | Abstain | avg ms |
 |---|---|---|---|---|---|---|---|---|---|
 | A_deterministic_baseline | ok | 1.0 | 0.8889 | 0.9412 | 0.0 | 0.9167 | 0 | 0.0 | 0.0 |
-| B_llm_only | ok | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | 0.2 |
-| C_hybrid | ok | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | 0.6 |
+| B_llm_only | ok | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | 0.8 |
+| C_hybrid | ok | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | 0.1 |
 | D_hybrid_personalized_pm | ok | 0.8889 | 0.8889 | 0.8889 | 0.0667 | 0.9231 | 0 | 0.0 | 0.1 |
 
 ## Personalization (deterministic profile relevance vs labels)

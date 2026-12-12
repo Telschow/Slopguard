@@ -7,6 +7,10 @@ max_message_bytes: 262144  # 256 KiB input limit per message
 
 inference:
   provider: none  # none | mistral. "none" = deterministic only (default, offline).
+  routing: adaptive  # adaptive | always | never
+  allow_cloud_inference_with_real_content: false  # Phase 4 gate: real account content never
+                                                  # leaves the machine unless explicitly enabled
+  llm_redaction: none  # none | urls | urls_numbers (applied to LLM payload)
   model: mistral-small-latest
   max_tokens: 512      # hard output budget per assessment
   timeout_s: 20        # hard timeout; failure -> abstain, deterministic fallback applies

@@ -59,8 +59,9 @@ def test_null_provider_abstains(repo, settings) -> None:
 
 
 def test_llm_can_raise_fraud_but_never_lowers(repo, settings) -> None:
+    settings.inference_routing = "always"  # bypass adaptive router for this merge test
     prefs = UserPreferences(inference_provider="fake")  # type: ignore[arg-type]
-    p = Pipeline(ManualAdapter(), repo, prefs, provider=FakeProvider(_llm(fraud="high")))
+    p = Pipeline(ManualAdapter(), repo, prefs, provider=FakeProvider(_llm(fraud="high")), settings=settings)
     env = normalize_text_envelope(
         "a perfectly normal message about lunch plans tomorrow",
         settings=settings,
@@ -73,7 +74,13 @@ def test_llm_can_raise_fraud_but_never_lowers(repo, settings) -> None:
     assert r.assessment.inference_provider == "fake/fake-1"
 
     # LLM saying "none" must NOT lower a deterministic high
-    p2 = Pipeline(ManualAdapter(), repo, prefs, provider=FakeProvider(_llm(fraud="no_identified_risk_indicators")))
+    p2 = Pipeline(
+        ManualAdapter(),
+        repo,
+        prefs,
+        provider=FakeProvider(_llm(fraud="no_identified_risk_indicators")),
+        settings=settings,
+    )
     env2 = normalize_text_envelope(
         "URGENT: this is your bank, verify your password at http://evil.tk now, do not call us",
         settings=settings,
@@ -84,8 +91,11 @@ def test_llm_can_raise_fraud_but_never_lowers(repo, settings) -> None:
 
 
 def test_llm_abstain_falls_back_to_deterministic(repo, settings) -> None:
+    settings.inference_routing = "always"
     prefs = UserPreferences(inference_provider="fake")  # type: ignore[arg-type]
-    p = Pipeline(ManualAdapter(), repo, prefs, provider=FakeProvider(_llm(abstain=True), abstained=True))
+    p = Pipeline(
+        ManualAdapter(), repo, prefs, provider=FakeProvider(_llm(abstain=True), abstained=True), settings=settings
+    )
     env = normalize_text_envelope("URGENT wire transfer, do not call anyone", settings=settings, sender="s@e.tk")
     r = p.process(env, execute=False)
     assert r.assessment.fraud_risk.level in ("high", "critical")  # deterministic still works

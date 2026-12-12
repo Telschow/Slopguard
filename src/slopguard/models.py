@@ -184,6 +184,7 @@ class Assessment(StrictModel):
     recommended_verification_steps: list[str] = Field(default_factory=list)
     processing_duration_ms: float = 0.0
     inference_provider: str = "none"
+    llm_routing: dict[str, Any] | None = None  # RoutingDecision when a router ran
 
 
 # ---------------------------------------------------------------------------
