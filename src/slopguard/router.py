@@ -74,7 +74,6 @@ def route(envelope: MessageEnvelope, signals: list[Signal], det: Assessment) -> 
 
     # 4. Conflicting signals: consequential patterns + fraud signals (possible compromised
     #    trusted account), or trusted sender with fraud signals.
-    sender = (envelope.sender or "").lower()
     if pattern_sigs and fraud_sigs:
         reasons.append("conflicting signals: consequential pattern AND fraud indicators present")
         return RoutingDecision(route_to_llm=True, reasons=reasons, evidence_summary=summary)

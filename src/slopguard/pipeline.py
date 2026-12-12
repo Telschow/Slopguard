@@ -115,12 +115,15 @@ class Pipeline:
         if llm_allowed:
             auth = envelope.auth_results
             auth_summary = f"spf={auth.spf} dkim={auth.dkim} dmarc={auth.dmarc}" if auth else None
+            redaction = getattr(settings_routing, "llm_redaction", "none") if settings_routing else "none"
+            from .security import redact_text, redact_urls
+
             try:
                 llm_result = self.provider.assess(
                     sender=envelope.sender,
                     subject=envelope.subject,
-                    text=envelope.body_text,
-                    urls=envelope.urls,
+                    text=redact_text(envelope.body_text, redaction),
+                    urls=redact_urls(envelope.urls, redaction),
                     attachment_names=[a.filename for a in envelope.attachments],
                     auth_summary=auth_summary,
                     known_contact=envelope.known_contact,

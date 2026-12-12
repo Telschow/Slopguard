@@ -48,3 +48,8 @@ def envelope(settings: Settings):
         settings=settings,
         known_contact=True,
     )
+
+
+@pytest.fixture(autouse=True)
+def _api_token_env(monkeypatch):
+    monkeypatch.setenv("SLOGUARD_API_TOKEN", "test-token")

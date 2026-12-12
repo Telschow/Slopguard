@@ -137,7 +137,7 @@ def test_monotonic_merge_property_over_all_fixtures(repo, settings) -> None:
     import json
     from pathlib import Path
 
-    rows = [json.loads(l) for l in Path(settings.benchmark_fixtures).read_text().splitlines() if l.strip()]
+    rows = [json.loads(line) for line in Path(settings.benchmark_fixtures).read_text().splitlines() if line.strip()]
     order = ["no_identified_risk_indicators", "low", "moderate", "high", "critical"]
     prov = CountingProvider(fraud="no_identified_risk_indicators")  # LLM says "no risk"
     prefs = UserPreferences(inference_provider="counting")  # type: ignore[arg-type]

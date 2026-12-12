@@ -8,7 +8,7 @@ from slopguard.api import create_app
 
 
 def test_demo_endpoint_profiles_diverge(settings) -> None:
-    client = TestClient(create_app(settings))
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     res = {}
     for pid in ("pm", "ai_eng", "founder"):
         r = client.post("/api/demo/run", params={"profile": pid})
@@ -27,12 +27,12 @@ def test_demo_endpoint_profiles_diverge(settings) -> None:
 
 
 def test_demo_rejects_unknown_profile(settings) -> None:
-    client = TestClient(create_app(settings))
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     assert client.post("/api/demo/run", params={"profile": "nope"}).status_code == 404
 
 
 def test_queue_page_renders(settings) -> None:
-    client = TestClient(create_app(settings))
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     client.post("/api/scan", params={"limit": 12})
     r = client.get("/queue")
     assert r.status_code == 200
@@ -41,13 +41,13 @@ def test_queue_page_renders(settings) -> None:
 
 
 def test_demo_page_renders(settings) -> None:
-    client = TestClient(create_app(settings))
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     r = client.get("/demo", params={"profile": "ai_eng"})
     assert r.status_code == 200 and "Synthetic demo" in r.text
 
 
 def test_feedback_creates_proposal_and_accept_applies(settings) -> None:
-    client = TestClient(create_app(settings))
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     r = client.post(
         "/api/analyze",
         json={"text": "The new roadmap draft for the API platform is ready", "sender": "colleague@work.example"},
@@ -67,8 +67,9 @@ def test_feedback_creates_proposal_and_accept_applies(settings) -> None:
 
 def test_token_auth_enforced_when_env_set(settings, monkeypatch) -> None:
     monkeypatch.setenv("SLOGUARD_API_TOKEN", "secret-token-123")
-    client = TestClient(create_app(settings))
-    assert client.get("/api/health").status_code == 401
-    r = client.get("/api/health", headers={"Authorization": "Bearer secret-token-123"})
+    client = TestClient(create_app(settings))  # no auth header
+    assert client.get("/api/stats").status_code == 401
+    assert client.get("/api/health").status_code == 200  # liveness probe stays open
+    r = client.get("/api/stats", headers={"Authorization": "Bearer secret-token-123"})
     assert r.status_code == 200
-    assert client.get("/api/health", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.get("/api/stats", headers={"Authorization": "Bearer wrong"}).status_code == 401

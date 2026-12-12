@@ -7,7 +7,6 @@ while observe-only / kill switch are active.
 
 from __future__ import annotations
 
-import os
 import uuid
 from pathlib import Path
 from typing import Any
@@ -34,6 +33,7 @@ from .models import (
 )
 from .pipeline import Pipeline
 from .profiles import BUILTIN_PROFILES, RelevanceProfile
+from .security import get_or_create_api_token, issue_csrf_cookie, verify_bearer, verify_csrf
 from .storage import Repository
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -101,13 +101,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         repo.close()
 
+    api_token = get_or_create_api_token(settings)
+
     def require_token(request: Request) -> None:
-        """When SLOGUARD_API_TOKEN is set, every route requires it (local API hardening)."""
-        token = os.environ.get("SLOGUARD_API_TOKEN")
-        if token and request.headers.get("authorization") != f"Bearer {token}":
+        """Local API is authenticated BY DEFAULT (env token or persisted random token)."""
+        if request.url.path == "/api/health":
+            return  # liveness probe: no data
+        auth = request.headers.get("authorization", "")
+        bearer = auth.removeprefix("Bearer ").strip()
+        if not verify_bearer(bearer, api_token):
             raise HTTPException(status_code=401, detail="missing or invalid bearer token")
 
     app = FastAPI(title="SlopGuard", version=__version__, lifespan=lifespan, dependencies=[Depends(require_token)])
+    app.state.api_token = api_token
     app.state.repo = repo
     app.state.settings = settings
 
@@ -392,7 +398,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ UI
     def _page(request: Request, template: str, **ctx: Any) -> HTMLResponse:
-        return templates.TemplateResponse(request, template, {"version": __version__, **ctx})
+        cookie = request.cookies.get("sg_csrf")
+        if cookie and verify_csrf(cookie, cookie.split(".")[0], api_token):
+            nonce = cookie.split(".")[0]
+        else:
+            nonce = issue_csrf_cookie(api_token).split(".")[0]
+        resp = templates.TemplateResponse(request, template, {"version": __version__, "csrf": nonce, **ctx})
+        resp.set_cookie("sg_csrf", issue_csrf_cookie(api_token), httponly=True, samesite="lax")
+        return resp
+
+    def check_csrf(request: Request, form_value: str) -> None:
+        if not verify_csrf(request.cookies.get("sg_csrf"), form_value, api_token):
+            raise HTTPException(status_code=403, detail="CSRF token mismatch")
 
     @app.get("/", response_class=HTMLResponse)
     def dashboard(request: Request) -> HTMLResponse:
@@ -417,7 +434,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         text: str = Form(...),
         sender: str = Form(""),
         subject: str = Form(""),
+        csrf: str = Form(""),
     ) -> HTMLResponse:
+        check_csrf(request, csrf)
         adapter = ManualAdapter()
         pipeline = pipeline_for(adapter)
         try:
@@ -445,8 +464,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/messages/{message_id}/feedback", response_class=HTMLResponse)
     def message_feedback(
-        request: Request, message_id: str, kind: str = Form(...), note: str = Form("")
+        request: Request, message_id: str, kind: str = Form(...), note: str = Form(""), csrf: str = Form("")
     ) -> HTMLResponse:
+        check_csrf(request, csrf)
         fb = UserFeedback(
             feedback_id=f"fb-{uuid.uuid4().hex[:12]}",
             message_id=message_id,
@@ -523,7 +543,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         retention_days: int = Form(30),
         response_tone: str = Form("professional"),
         active_profile: str = Form(""),
+        csrf: str = Form(""),
     ) -> HTMLResponse:
+        check_csrf(request, csrf)
         prefs = load_prefs()
         prefs.protection_mode = protection_mode  # type: ignore[assignment]
         prefs.automation_kill_switch = kill_switch == "on"

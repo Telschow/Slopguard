@@ -326,6 +326,84 @@ def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_eval2(args: argparse.Namespace, settings: Settings) -> int:
+    """Phase-3 large evaluation: 5 configs on the frozen test split of benchmarks/big/."""
+    from .evalrunner2 import run_eval2
+
+    big_dir = Path(__file__).resolve().parents[2] / "benchmarks" / "big"
+    reports_dir = big_dir / "reports"
+    db_path = Path(args.db) if args.db else settings.db_path.parent / "eval2.db"
+    use_llm = settings.inference_provider != "none"
+    report = run_eval2(big_dir, reports_dir, db_path, settings, use_llm=use_llm)
+    print(f"test split: {report['dataset']['test']['count']} cases, llm_available={report['llm_available']}")
+    for key, cfg in report["configs"].items():
+        if cfg["status"] != "executed":
+            print(f"{key:26s} UNAVAILABLE: {cfg.get('reason')}")
+            continue
+        f = cfg["metrics"]["fraud_high_critical"]
+        fm = cfg["metrics"]["fraud_moderate_plus"]
+        u = cfg["metrics"]["unwanted"]
+        m = cfg["metrics"]
+        print(
+            f"{key:26s} fraud P={f['precision']} R={f['recall']} F1={f['f1']} FPR={f['fpr']} "
+            f"| mod+ R={fm['recall']} | unw F1={u['f1']} | suppr={m['important_message_suppression_count']} "
+            f"conseq_miss={m['consequential_missed']} | rank={m['ranking_spearman_vs_ideal']} "
+            f"| llm_calls={cfg['llm_calls']} routed={cfg['llm_routed']} | cost=${cfg['tokens']['cost_usd']}"
+        )
+    for pid, p in report["personalization"].items():
+        print(f"personalization {pid:8s} agreement={p['agreement']} on {p['cases']} cases")
+    if report.get("stability"):
+        s = report["stability"]
+        print(
+            f"stability: fraud agreement across {s['repeats']} runs = {s['fraud_level_agreement_across_repeats']} "
+            f"(tok mean {s['input_tokens_mean']} std {s['input_tokens_std']})"
+        )
+    print(f"report: {reports_dir / 'latest.md'}")
+    return 0
+
+
+def cmd_disconnect(args: argparse.Namespace, settings: Settings) -> int:
+    """Disconnect an account: remove stored credentials and delete its local messages."""
+    if args.service == "gmail":
+        from .adapters.gmail import KEYRING_ACCOUNT, KEYRING_SERVICE, KeyringTokenStore
+
+        try:
+            import keyring
+
+            keyring.delete_password(KEYRING_SERVICE, KEYRING_ACCOUNT)
+        except Exception:
+            pass
+        KeyringTokenStore().delete()
+    repo = Repository(settings.db_path)
+    with repo._lock, repo._conn:
+        cur = repo._conn.execute("DELETE FROM messages WHERE id LIKE ?", (f"{args.service}-%",))
+        removed = cur.rowcount
+        repo._conn.execute("DELETE FROM preferences WHERE key = ?", (f"{args.service}_history_id",))
+    repo.audit("account_disconnected", detail=f"service={args.service} messages_removed={removed}")
+    repo.close()
+    print(f"disconnected {args.service}: credentials removed from keychain, {removed} local messages deleted")
+    return 0
+
+
+def cmd_wipe(args: argparse.Namespace, settings: Settings) -> int:
+    """Delete ALL local data (database + API token + keychain). Requires --yes."""
+    if not args.yes:
+        print("Refusing: pass --yes to permanently delete the local database and API token.", file=sys.stderr)
+        return 2
+    removed = []
+    for p in (settings.db_path, settings.db_path.parent / "api_token"):
+        if p.exists():
+            p.unlink()
+            removed.append(str(p))
+    for p in settings.db_path.parent.glob("*-wal"):
+        p.unlink()
+    from .adapters.gmail import KeyringTokenStore
+
+    KeyringTokenStore().delete()
+    print(f"wiped local data: {removed} (+ gmail keychain entry)")
+    return 0
+
+
 def cmd_evaluation(args: argparse.Namespace, settings: Settings) -> int:
     report = latest_report(settings.benchmark_reports_dir)
     if report is None:
@@ -397,6 +475,18 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("eval", help="run the frozen held-out evaluation (4 configs)")
     ev.add_argument("--db", help="scratch db path for the eval run")
     ev.set_defaults(func=cmd_eval)
+
+    ev2 = sub.add_parser("eval2", help="phase-3 large eval: 5 configs on frozen test split (200+ dataset)")
+    ev2.add_argument("--db", help="scratch db path")
+    ev2.set_defaults(func=cmd_eval2)
+
+    dc = sub.add_parser("disconnect", help="remove stored credentials and local data for a service")
+    dc.add_argument("service", choices=["gmail"])
+    dc.set_defaults(func=cmd_disconnect)
+
+    wp = sub.add_parser("wipe", help="delete ALL local data (db + api token + keychain)")
+    wp.add_argument("--yes", action="store_true")
+    wp.set_defaults(func=cmd_wipe)
 
     e = sub.add_parser("evaluation", help="print the latest benchmark metrics")
     e.set_defaults(func=cmd_evaluation)

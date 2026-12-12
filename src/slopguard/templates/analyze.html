@@ -3,6 +3,7 @@
 <h1>Message analyzer</h1>
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
 <form method="post" action="/analyze">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
   <label class="small muted" for="sender">Sender (optional)</label>
   <input id="sender" name="sender" placeholder="sender@example.com">
   <label class="small muted" for="subject">Subject (optional)</label>

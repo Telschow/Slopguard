@@ -55,7 +55,7 @@ def test_feedback_persistence(repo, settings) -> None:
 
 def test_api_end_to_end(settings) -> None:
     app = create_app(settings)
-    client = TestClient(app)
+    client = TestClient(app, headers={"Authorization": "Bearer test-token"})
 
     r = client.get("/api/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
@@ -128,7 +128,7 @@ def test_api_end_to_end(settings) -> None:
 
 def test_api_execute_decision_observe_only(settings) -> None:
     app = create_app(settings)
-    client = TestClient(app)
+    client = TestClient(app, headers={"Authorization": "Bearer test-token"})
     r = client.post(
         "/api/analyze",
         json={"text": "URGENT wire transfer, do not call anyone", "sender": "x@evil.tk"},

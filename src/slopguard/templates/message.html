@@ -40,6 +40,7 @@
 <div class="card">
   <h2 style="margin-top:0">Feedback</h2>
   <form method="post" action="/messages/{{ env.message_id }}/feedback">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
     <select name="kind">
       {% for k in ["correct","incorrect","important","unwanted","trusted_sender","suspicious_sender","never_filter_this_sender","always_review","false_warning"] %}
       <option value="{{ k }}">{{ k }}</option>

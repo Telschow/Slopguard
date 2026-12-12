@@ -7,6 +7,7 @@
   mock adapter (synthetic data). No real account is connected. Live integrations are a P1/P2 roadmap item.
 </div>
 <form method="post" action="/settings">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
   <label class="small muted">Relevance profile (personalized attention)</label>
   <select name="active_profile">
     <option value="">— none (default rules) —</option>
