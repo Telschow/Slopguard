@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Sign in') }} — SlopGuard{% endblock %}
 {% block content %}
-<h1>{{ _('Sign in') }}</h1>
-<p class="muted small">{{ _('SlopGuard is a local, authenticated app. Enter the API token to continue. Get it with') }} <code>slopguard api-token</code> {{ _('(or set') }} <code>SLOGUARD_API_TOKEN</code>{{ _(').') }}</p>
-{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
-<form method="post" action="/login" style="max-width:420px">
-  <label for="token">{{ _('API token') }}</label>
-  <input type="password" id="token" name="token" placeholder="{{ _('API token') }}" autocomplete="current-password" required>
-  <button type="submit">{{ _('Sign in') }}</button>
-</form>
+<div class="login-wrap">
+  <div class="panel login-card">
+    <div class="brand login-brand">SlopGuard<span class="dot">.</span></div>
+    <h1 style="margin-top:6px">{{ _('Sign in') }}</h1>
+    <p class="muted small">{{ _('SlopGuard is a local, authenticated app. Enter the API token to continue. Get it with') }} <code>slopguard api-token</code> {{ _('(or set') }} <code>SLOGUARD_API_TOKEN</code>{{ _(').') }}</p>
+    {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <label for="token">{{ _('API token') }}</label>
+      <input type="password" id="token" name="token" placeholder="{{ _('API token') }}" autocomplete="current-password" required autofocus>
+      <button type="submit">{{ _('Sign in') }}</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

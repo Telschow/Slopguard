@@ -6,7 +6,7 @@
 <div class="panel">
   <h2 style="margin-top:0">{{ _('Security & protection') }}</h2>
   <dl class="kv">
-    <dt>{{ _('Protection mode') }}</dt><dd><span class="badge accent">{{ prefs.protection_mode.value }}</span></dd>
+    <dt>{{ _('Protection mode') }}</dt><dd><span class="badge accent">{{ prefs.protection_mode.value | mode_label }}</span></dd>
     <dt>{{ _('Kill switch') }}</dt><dd>{% if prefs.automation_kill_switch %}<span class="badge ok">{{ _('ON — no action is ever executed') }}</span>{% else %}<span class="badge warn">{{ _('OFF') }}</span>{% endif %}</dd>
     <dt>{{ _('Inference provider') }}</dt><dd><code>{{ prefs.inference_provider }}</code></dd>
     <dt>{{ _('Cloud content gate') }}</dt><dd>{{ _('Real account content is never sent to a cloud model unless SLOGUARD_ALLOW_CLOUD_REAL_CONTENT is set. Per-message status is recorded as') }} <code>cloud_transmission</code>.</dd>
@@ -17,7 +17,7 @@
     <label for="protection_mode">{{ _('Protection mode') }}</label>
     <select name="protection_mode" id="protection_mode">
       {% for m in ['observe_only','balanced','attention_shield','scam_shield','family_shield','custom'] %}
-      <option value="{{ m }}" {% if prefs.protection_mode.value == m %}selected{% endif %}>{{ m }}</option>
+      <option value="{{ m }}" {% if prefs.protection_mode.value == m %}selected{% endif %}>{{ m | mode_label }}</option>
       {% endfor %}
     </select>
     <button type="submit" class="secondary">{{ _('Save protection mode') }}</button>
