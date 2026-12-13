@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d6f4f'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
-<body>
+<body data-csrf="{{ csrf }}">
 <a class="skip-link" href="#main">{{ _('Skip to content') }}</a>
 {% if not hide_nav %}
 <header class="nav">
@@ -26,11 +26,11 @@
     <form method="post" action="/ui/prefs" style="display:flex;gap:6px;align-items:center" id="pref-form">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label for="lang" class="sr-only" style="position:absolute;left:-9999px">{{ _('Language') }}</label>
-      <select name="lang" id="lang" onchange="document.getElementById('pref-form').submit()" style="width:auto;margin:0;font-size:12px;padding:3px 6px">
+      <select name="lang" id="lang" style="width:auto;margin:0;font-size:12px;padding:3px 6px">
         {% for l in ['en', 'de', 'es'] %}<option value="{{ l }}" {% if lang == l %}selected{% endif %}>{{ {'en': 'EN', 'de': 'DE', 'es': 'ES'}[l] }}</option>{% endfor %}
       </select>
       <label for="theme" style="position:absolute;left:-9999px">{{ _('Theme') }}</label>
-      <select name="theme" id="theme" onchange="document.getElementById('pref-form').submit()" style="width:auto;margin:0;font-size:12px;padding:3px 6px">
+      <select name="theme" id="theme" style="width:auto;margin:0;font-size:12px;padding:3px 6px">
         {% for t, tl in [('light', _('Light')), ('dark', _('Dark'))] %}<option value="{{ t }}" {% if (theme or 'light') == t %}selected{% endif %}>{{ tl }}</option>{% endfor %}
       </select>
     </form>

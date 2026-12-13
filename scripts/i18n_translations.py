@@ -498,6 +498,7 @@ DE.update(
         "Low information content": "Geringer Informationsgehalt",
         "Low personal relevance": "Geringe persönliche Relevanz",
         "kill": "Killswitch",
+        "Sort": "Sortierung",
         "ON": "AN",
         "Invalid token.": "Ungültiges Token.",
     }
@@ -566,6 +567,7 @@ ES.update(
         "Low information content": "Poco contenido informativo",
         "Low personal relevance": "Baja relevancia personal",
         "kill": "corte",
+        "Sort": "Orden",
         "ON": "ACTIVADO",
         "Invalid token.": "Token no válido.",
     }

@@ -1,6 +1,12 @@
 /* SlopGuard UI JS — intentionally minimal. No frameworks, no external requests. */
 "use strict";
 
+/* CSRF: mutating fetches carry the nonce from the page (cookie auth path). */
+function csrfHeaders() {
+  const t = document.body.dataset.csrf || "";
+  return t ? { "X-CSRF-Token": t } : {};
+}
+
 /* Demo page: run the comparison and render the result table. */
 async function runCompare() {
   const profile = document.body.dataset.profile || "pm";
@@ -11,7 +17,7 @@ async function runCompare() {
   if (status) status.textContent = "…";
   let data;
   try {
-    const r = await fetch("/api/demo/compare?profile=" + encodeURIComponent(profile) + "&mode=" + mode, { method: "POST" });
+    const r = await fetch("/api/demo/compare?profile=" + encodeURIComponent(profile) + "&mode=" + mode, { method: "POST", headers: csrfHeaders() });
     data = await r.json();
     if (!r.ok) throw new Error(data.error || r.statusText);
   } catch (e) {
@@ -79,7 +85,7 @@ async function submitAnalyze(ev) {
   try {
     const r = await fetch("/api/analyze", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...csrfHeaders() },
       body: JSON.stringify({
         text: form.text.value,
         sender: form.sender.value || null,
@@ -131,3 +137,12 @@ document.addEventListener("DOMContentLoaded", () => {
     rows.forEach((r) => r.setAttribute("tabindex", "0"));
   }
 });
+
+/* Header prefs form: submit on change (no inline handlers — CSP script-src 'self'). */
+for (const id of ["lang", "theme"]) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", () => {
+    const f = document.getElementById("pref-form");
+    if (f) f.submit();
+  });
+}

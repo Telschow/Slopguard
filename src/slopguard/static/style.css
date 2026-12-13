@@ -98,7 +98,7 @@ header.nav nav a.active { color: var(--fg); background: var(--surface-2); font-w
 header.nav .nav-right { display: flex; align-items: center; gap: calc(var(--space) * 2); }
 
 /* ---------- layout ---------- */
-main { max-width: 1440px; margin: 0 auto; padding: calc(var(--space) * 5) calc(var(--space) * 4); }
+main { overflow-x: auto; max-width: 1440px; margin: 0 auto; padding: calc(var(--space) * 5) calc(var(--space) * 4); }
 main.wide { max-width: none; }
 .skip-link {
   position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-fg);
@@ -126,7 +126,8 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; background: var(--sur
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
 }
 .tabs a.active { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); font-weight: 550; }
-.tabs a .n { opacity: 0.75; font-size: 12px; }
+.tabs a .n { opacity: 0.85; font-size: 12px; }
+.tabs a.active .n { opacity: 1; font-weight: 600; }
 
 .workspace { display: grid; grid-template-columns: minmax(380px, 460px) 1fr; gap: calc(var(--space) * 4); align-items: start; }
 .msg-list { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }

@@ -8,11 +8,11 @@
 <div class="queue-toolbar">
   <form method="get" action="/messages" style="display:flex;gap:8px;flex:1;min-width:200px">
     <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search sender or subject…') }}" aria-label="{{ _('Search messages') }}">
-    <select name="risk" style="width:auto;margin:0">
+    <select name="risk" aria-label="{{ _('Risk') }}" style="width:auto;margin:0">
       <option value="" {% if not risk %}selected{% endif %}>{{ _('Any risk') }}</option>
       {% for r in ['critical','high','moderate','low','no_identified_risk_indicators'] %}<option value="{{ r }}" {% if risk == r %}selected{% endif %}>{{ r | fraud_label }}</option>{% endfor %}
     </select>
-    <select name="sort" style="width:auto;margin:0">
+    <select name="sort" aria-label="{{ _('Sort') }}" style="width:auto;margin:0">
       <option value="new" {% if sort == 'new' %}selected{% endif %}>{{ _('Newest first') }}</option>
       <option value="old" {% if sort == 'old' %}selected{% endif %}>{{ _('Oldest first') }}</option>
       <option value="risk" {% if sort == 'risk' %}selected{% endif %}>{{ _('Highest risk first') }}</option>

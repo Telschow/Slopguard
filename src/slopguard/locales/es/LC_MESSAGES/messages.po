@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 10:13+0100\n"
+"POT-Creation-Date: 2026-12-13 10:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -585,9 +585,17 @@ msgstr "Buscar remitente o asunto…"
 msgid "Search messages"
 msgstr "Buscar mensajes"
 
+#: src/slopguard/templates/messages.html:11 src/slopguard/templates/messages.html:24
+msgid "Risk"
+msgstr "Riesgo"
+
 #: src/slopguard/templates/messages.html:12
 msgid "Any risk"
 msgstr "Cualquier riesgo"
+
+#: src/slopguard/templates/messages.html:15
+msgid "Sort"
+msgstr "Orden"
 
 #: src/slopguard/templates/messages.html:16
 msgid "Newest first"
@@ -608,10 +616,6 @@ msgstr "Aplicar"
 #: src/slopguard/templates/messages.html:24
 msgid "Sender"
 msgstr "Remitente"
-
-#: src/slopguard/templates/messages.html:24
-msgid "Risk"
-msgstr "Riesgo"
 
 #: src/slopguard/templates/messages.html:24
 msgid "Action"

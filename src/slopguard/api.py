@@ -151,6 +151,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(status_code=401, detail="missing or invalid bearer token")
             raise HTTPException(status_code=303, headers={"Location": "/login"})
 
+    def require_csrf_if_cookie_auth(request: Request) -> None:
+        """Mutating /api endpoints: bearer-header auth is exempt; cookie auth (browser UI)
+        must present a valid CSRF token (X-CSRF-Token header), otherwise the request is
+        a cross-site forgery risk against the local server."""
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return
+        if request.headers.get("authorization"):
+            return
+        token = request.headers.get("x-csrf-token", "")
+        if not verify_csrf(request.cookies.get("sg_csrf"), token, api_token):
+            raise HTTPException(status_code=403, detail="CSRF token mismatch")
+
     app = FastAPI(title="SlopGuard", version=__version__, lifespan=lifespan, dependencies=[Depends(require_token)])
     app.state.api_token = api_token
     app.state.repo = repo
@@ -192,7 +204,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ]
         }
 
-    @app.post("/api/analyze")
+    @app.post("/api/analyze", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def analyze(req: AnalyzeRequest) -> JSONResponse:
         adapter = ManualAdapter()
         pipeline = pipeline_for(adapter)
@@ -218,7 +230,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             }
         )
 
-    @app.post("/api/scan")
+    @app.post("/api/scan", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def scan(limit: int = 50) -> dict[str, Any]:
         adapter = MockInboxAdapter(settings.mock_inbox_path)
         pipeline = pipeline_for(adapter)
@@ -286,7 +298,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             }
         )
 
-    @app.post("/api/messages/{message_id}/feedback")
+    @app.post("/api/messages/{message_id}/feedback", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def add_feedback(message_id: str, req: FeedbackRequest) -> dict[str, Any]:
         fb = UserFeedback(
             feedback_id=f"fb-{uuid.uuid4().hex[:12]}",
@@ -313,7 +325,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "proposal": proposal.model_dump(mode="json") if proposal else None,
         }
 
-    @app.post("/api/decisions/{decision_id}/execute")
+    @app.post("/api/decisions/{decision_id}/execute", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def execute_decision(decision_id: str, approved: bool = False) -> JSONResponse:
         decision = repo.get_decision(decision_id)
         if decision is None:
@@ -379,7 +391,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def list_proposals(status: str | None = None) -> dict[str, Any]:
         return {"proposals": [p.model_dump(mode="json") for p in repo.list_proposals(status)]}
 
-    @app.post("/api/proposals/{proposal_id}/{action}")
+    @app.post("/api/proposals/{proposal_id}/{action}", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def decide_proposal(proposal_id: str, action: str) -> JSONResponse:
         if action not in ("accept", "reject"):
             return JSONResponse({"error": "action must be accept|reject"}, status_code=400)
@@ -424,7 +436,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.audit("proposal_decided", detail=f"id={proposal_id} action={action} kind={proposal.kind}")
         return JSONResponse({"proposal": proposal.model_dump(mode="json")})
 
-    @app.post("/api/demo/run")
+    @app.post("/api/demo/run", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def demo_run(profile: str = "pm") -> JSONResponse:
         """Deterministic demo: synthetic messages scored under one profile. No LLM, no network."""
         profile_obj = BUILTIN_PROFILES.get(profile)
@@ -499,7 +511,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "latency_ms": round(llm.latency_ms if llm else 0.0, 1),
         }
 
-    @app.post("/api/demo/compare")
+    @app.post("/api/demo/compare", dependencies=[Depends(require_csrf_if_cookie_auth)])
     def demo_compare(profile: str = "pm", mode: str = "offline") -> JSONResponse:
         """Same synthetic inbox under three processing modes: deterministic-only,
         always-on LLM, adaptive routing. mode=offline serves PRERECORDED LLM rows
@@ -663,8 +675,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         cookie = request.cookies.get("sg_csrf")
         if cookie and verify_csrf(cookie, cookie.split(".")[0], api_token):
             nonce = cookie.split(".")[0]
+            rotate_csrf_cookie = None
         else:
-            nonce = issue_csrf_cookie(api_token).split(".")[0]
+            rotate_csrf_cookie = issue_csrf_cookie(api_token)  # one value: page nonce == cookie
+            nonce = rotate_csrf_cookie.split(".")[0]
         prefs = ctx.pop("prefs", None) or load_prefs()
         base = {
             "version": __version__,
@@ -682,7 +696,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "profiles": BUILTIN_PROFILES,
         }
         resp = templates.TemplateResponse(request, template, {**base, **ctx})
-        resp.set_cookie("sg_csrf", issue_csrf_cookie(api_token), httponly=True, samesite="lax")
+        if rotate_csrf_cookie:
+            # only (re)issue the cookie when the request did not carry a valid one, so forms
+            # rendered from a previous page keep matching the cookie sent with the POST
+            resp.set_cookie("sg_csrf", rotate_csrf_cookie, httponly=True, samesite="lax")
         return resp
 
     def check_csrf(request: Request, form_value: str) -> None:
