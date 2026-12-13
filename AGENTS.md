@@ -1,18 +1,12 @@
 # AGENTS.md — SlopGuard
 
-## Agent skills
+## Repo layout for agents
 
-### Issue tracker
-
-Issues live in this repo's GitHub Issues (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Five canonical triage labels, each string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context layout: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/agents/domain.md`.
+- Issues live in this repo's GitHub Issues (via the `gh` CLI); triage labels: `needs-triage`,
+  `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+- Domain vocabulary: `GLOSSARY.md` (repo root, use verbatim) · decisions: `docs/adr/` ·
+  product/design: `PRODUCT.md`, `DESIGN.md` · internal phase reports and tooling notes are archived
+  under `docs/archive/` (not part of the public release inventory — see `docs/RELEASE_AUDIT.md`).
 
 ---
 
@@ -46,15 +40,20 @@ Single-context layout: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See 
 ## Testing & checks (must pass before claiming done)
 
 ```bash
-uv run pytest                 # unit + integration + security (46 tests)
+uv run pytest                 # unit + integration + security + i18n (121 tests)
 uv run ruff check .           # lint
 uv run ruff format --check .  # format
-uv run mypy src/slopguard     # types
+uv run mypy src                 # types
 uv run slopguard benchmark    # dev benchmark (benchmarks/fixtures/)
-SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval   # frozen held-out eval (4 configs)
+SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval2  # frozen held-out eval (5 configs)
 uv run slopguard demo --profile pm                          # synthetic 3-profile demo
-uv run slopguard serve        # smoke: http://127.0.0.1:8377 (add /queue, /demo)
+uv run slopguard serve        # smoke: http://127.0.0.1:8377 (queue at /, /messages, /demo, /evaluation)
+sh scripts/i18n.sh             # re-extract strings, apply DE/ES translations, compile catalogs
 ```
+
+Frozen evaluation sets (never tune against these): `benchmarks/big/test.jsonl` (sha256
+`e83764cf…`), `benchmarks/challenge/challenge.jsonl` (`e9677c6c…`). Verify report integrity with
+`uv run python scripts/verify_metrics.py`.
 
 ## Definition of done for a change
 
@@ -71,7 +70,8 @@ fabricated metrics, test results or API capabilities.
   user authorization; never scrape platforms or bypass ToS/E2E.
 - Never push to the remote or publish without explicit authorization.
 - Never download large models/datasets without telling the user the resource requirements first.
-- Do not modify `benchmarks/fixtures/` without updating `manifest.json` (sha256 + count).
-- `benchmarks/eval/` is the FROZEN held-out set: never tune policy/signals/prompts/thresholds
-  against it. Run it with `uv run slopguard eval`; report results as-run.
+- Do not modify `benchmarks/fixtures/`, `benchmarks/big/` or `benchmarks/challenge/` without
+  updating the respective `manifest.json` (sha256 + count). These are the development and FROZEN
+  held-out sets: never tune policy/signals/prompts/thresholds against them. Run them with
+  `uv run slopguard eval2 [--challenge]`; report results as-run and preserve failed runs.
 - Do not delete or rewrite unrelated files or git history.
