@@ -251,3 +251,77 @@ def test_eval2_label_ranking_alignment() -> None:
     for r in rows:
         lab = r["labels"].get("fraud", "none")
         assert lab in LABEL_FRANK, f"unmapped label {lab!r} in {r['id']}"
+
+
+def test_cloud_transmission_recorded_on_assessment(settings, monkeypatch) -> None:
+    """Every assessment records whether content left the machine."""
+    from slopguard.adapters.manual import normalize_text_envelope
+    from slopguard.pipeline import Pipeline
+
+    # email channel, cloud gate on (default): blocked_by_policy
+    s = settings
+    s.inference_provider = "mistral"  # provider configured, but email content gated
+    pipe = Pipeline(ManualAdapter(), repo=None, prefs=UserPreferences(inference_provider="none"), settings=s)
+    import pathlib
+    import tempfile
+
+    from slopguard.storage import Repository
+
+    r = Repository(pathlib.Path(tempfile.mkdtemp()) / "t.db", store_bodies=False)
+    pipe = Pipeline(ManualAdapter(), r, UserPreferences(inference_provider="none"), settings=s)
+    env = normalize_text_envelope("hello", sender="a@b.c", settings=s)
+    env = env.model_copy(update={"channel": env.channel.__class__("email")})
+    res = pipe.process(env, execute=False)
+    assert res.assessment.cloud_transmission["status"] == "blocked_by_policy"
+
+    # manual channel, no provider: not_sent
+    env2 = normalize_text_envelope("hello", sender="a@b.c", settings=s)
+    res2 = pipe.process(env2, execute=False)
+    assert res2.assessment.cloud_transmission["status"] == "not_sent"
+    r.close()
+
+
+def test_api_messages_include_transmission_status(settings) -> None:
+    client = TestClient(create_app(settings), headers=AUTH)
+    client.post("/api/scan", params={"limit": 5})
+    r = client.get("/api/messages")
+    assert r.status_code == 200
+    for m in r.json()["messages"]:
+        assert m["cloud_transmission"] in ("not_sent", "blocked_by_policy", "sent", None)
+
+
+def test_settings_page_shows_gmail_status_without_token(settings) -> None:
+    client = TestClient(create_app(settings), headers=AUTH)
+    r = client.get("/settings")
+    assert r.status_code == 200
+    assert "gmail.readonly" in r.text
+    assert "Gmail pilot connection" in r.text
+
+
+def test_feedback_ratings_roundtrip_and_product_metrics(settings) -> None:
+    """Ratings persist and /api/metrics/product aggregates real rows."""
+    client = TestClient(create_app(settings), headers=AUTH)
+    client.post("/api/scan", params={"limit": 3})
+    msgs = client.get("/api/messages").json()["messages"]
+    mid = msgs[0]["message_id"]
+    r = client.post(
+        f"/api/messages/{mid}/feedback",
+        json={
+            "kind": "important",
+            "relevance_correct": True,
+            "ranking_rating": 4,
+            "explanation_useful": True,
+            "time_spent_s": 25.0,
+        },
+    )
+    assert r.status_code == 200
+    m = client.get("/api/metrics/product").json()
+    assert m["feedback_total"] >= 1
+    assert m["ranking_rating_mean"] == 4.0
+    assert m["explanation_useful_rate"] == 1.0
+    assert m["relevance_agreement_rate"] == 1.0
+    assert m["time_spent_s_self_reported_mean"] == 25.0
+    assert "self-reported" in m["time_spent_s_note"]
+    # rating readable back on the message
+    det = client.get(f"/api/messages/{mid}").json()
+    assert det["feedback"][0]["ranking_rating"] == 4
