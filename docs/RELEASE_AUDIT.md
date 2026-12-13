@@ -91,7 +91,7 @@ NOT included: docs/archive/, .venv/, caches, *.db, .env, any local paths
 
 ## Verification performed for this audit
 
-- `uv run pytest` → 121 passed · `ruff check` clean · `ruff format --check` clean · `mypy src` clean
+- `uv run pytest` → 140 passed (125 + 15 browser e2e) · `ruff check` clean · `ruff format --check` clean · `mypy src` clean
 - `uv run python scripts/verify_metrics.py` → OK (both frozen report sets)
 - Frozen dataset hashes: `benchmarks/big/test.jsonl` sha256 `e83764cf…4859c5`,
   `benchmarks/challenge/challenge.jsonl` `e9677c6c…2133b9` — unchanged

@@ -2,121 +2,164 @@
 
 **Your attention. Your inbox. Your rules.**
 
-SlopGuard is a privacy-first, AI-assisted personal communication firewall. It analyzes incoming
-messages across independent dimensions — fraud risk, communication quality, personal relevance,
-importance, content origin, confidence — and proposes (or, only when explicitly enabled,
-executes) actions according to a deterministic policy engine. It is local-first and
-**observe-only by default**: it never modifies an external account unless you explicitly turn
-that on, and even then a global kill switch and per-action permissions apply.
+SlopGuard is a local-first, AI-assisted personal attention firewall for digital communication. It
+scores incoming messages on independent dimensions — fraud risk, importance, personal relevance,
+communication quality, content origin, confidence — explains every assessment with the signals
+that produced it, and proposes actions under a deterministic, observe-only-by-default policy
+engine. It is built around one finding: **AI made writing messages nearly free; reading and vetting
+them still costs you time.**
 
-> **v0.2 status:** v0.1 foundation + optional Mistral LLM layer (structured output, abstain,
-> deterministic fallback), personalized relevance profiles with reviewable feedback proposals,
-> a Gmail **read-only** adapter (never connected to a live account), an attention-queue UI and
-> a synthetic 3-profile demo. Still observe-only by default; no sending/blocking/hiding. See
-> [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+![Attention queue](docs/screenshots/queue.png)
 
-## What it actually does today (v0.2)
+## The problem
 
-- Normalizes any pasted message or synthetic inbox message into a versioned `MessageEnvelope`.
-- Runs deterministic, explainable signals: URL inspection (never fetched), SPF/DKIM/DMARC and
-  reply-to/display-name consistency, multilingual (EN/DE/ES) fraud phrase detection, attachment
-  metadata, unicode homoglyphs, near-duplicate outreach, template markers.
-- Produces a structured `Assessment` with independent dimensions and explicit
-  `unknown`/abstain states. **No statistical AI-authorship detection** — origin is `unknown`
-  unless verifiable provenance exists.
-- Optional model-agnostic LLM layer (Mistral, via env key only): strict JSON-schema output,
-  512-token budget, 20 s timeout, abstain on any failure, merged deterministically (can only
-  raise fraud/importance, never lower; no authorship classification; no action access).
-- Personalized attention: relevance profiles (PM / AI engineer / founder) + feedback that
-  creates reviewable preference proposals (never auto-applied). Fraud stays profile-independent.
-- A deterministic `PolicyEngine` turns assessments into `PolicyDecision`s with reason codes and
-  a decision trace. Consequential messages are never auto-hidden; trusted senders never bypass
-  fraud handling.
-- An `ActionExecutor` enforces, in order: decision↔message binding, idempotency, kill switch,
-  observe-only mode, per-action permission, adapter capability, explicit approval. Every attempt
-  is audit-logged **without message bodies**.
-- SQLite persistence (0600 perms), a minimal web UI (attention queue / dashboard / inbox /
-  analyzer / demo / settings / evaluation; optional bearer-token auth via `SLOGUARD_API_TOKEN`),
-  a CLI, a dev benchmark and a frozen held-out evaluation over hash-verified synthetic fixtures.
-- Gmail read-only adapter: `gmail.readonly` scope, loopback OAuth, refresh token in the OS
-  keychain, incremental sync with dedup. `slopguard gmail-sync` refuses without `--authorize`
-  and has never touched a live account here.
+Generative AI collapsed the cost of *sending* communication. The cost of *reading, verifying and
+answering* it still sits with you: generic AI-written outreach, mass-personalized recruiting
+spam, phishing and family-impersonation scams, and manipulated media. Existing spam filters
+know nothing about your context, your priorities, or what a message is asking you to do.
+
+SlopGuard does not try to detect "AI-written" text — that signal is weak and unreliable. It
+assesses what a message *is* (fraud indicators, importance, relevance to you, quality) and what
+it *asks* you to do, then keeps the decision conservative and reversible.
+
+## How it works
+
+```
+adapters → deterministic signals → (adaptive LLM layer) → aggregation → policy engine → executor → storage
+```
+
+- **Adapters** declare explicit capabilities (read, label, archive, …). Manual paste and a
+  synthetic mock inbox work today; a Gmail **read-only** adapter exists but has only ever been run
+  against mocks — no live account has been accessed.
+- **Deterministic signals** (SPF/DKIM/DMARC, URL/domain analysis without fetching, urgency and
+  payment-request patterns in EN/DE/ES, homoglyphs, duplicate outreach, attachment metadata) fire
+  first and are fully explainable.
+- **Adaptive LLM layer** (optional, off by default): a model-agnostic provider interface (Mistral
+  API, Ollama, …) with strict JSON-schema output, token budgets, timeouts, abstention and
+  deterministic fallback. A router invokes it only when deterministic evidence is insufficient,
+  conflicting, or the message is consequential. The LLM has **no access to actions, credentials,
+  filesystem or network**, and cannot lower a security warning — policy authority stays
+  deterministic.
+- **Policy engine** turns assessments into decisions with reason codes and a full decision trace.
+  Consequential messages are never hidden; trusted senders never bypass fraud handling;
+  observe-only mode plus a kill switch mean **no external account is ever modified**.
+- **Feedback** creates reviewable preference proposals — never silently applied.
+
+## Core capabilities
+
+- Attention queue UI: "what deserves my attention right now, and why?" with per-message evidence,
+  deterministic-vs-AI processing markers, and per-message cloud-transmission status.
+- Manual analysis of any pasted message; synthetic 3-profile demo (PM / AI engineer / founder)
+  showing identical inboxes ranked differently — with a clearly labelled offline replay mode
+  and an optional live-inference mode.
+- EN/DE/ES interface (gettext catalogs, coverage enforced by tests), light/dark themes,
+  WCAG 2.2 AA target with automated axe-core checks in the browser test suite.
+- Reproducible evaluation over hash-pinned synthetic datasets with an independent metric verifier.
 
 ## Quick start
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync --extra dev            # install dependencies into .venv
-uv run pytest                  # 77 tests: unit + integration + security
-uv run ruff check .            # lint
-uv run mypy src/slopguard      # type check
-uv run slopguard scan          # assess the 12-message synthetic mock inbox
-uv run slopguard analyze --text "paste a message here" --sender someone@example.com
-uv run slopguard demo --profile founder   # same 10 synthetic messages, different relevance
-uv run slopguard benchmark     # dev benchmark (30 synthetic fixtures)
-SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval   # frozen held-out eval (4 configs)
-uv run slopguard serve         # web UI + API at http://127.0.0.1:8377 (try /queue and /demo)
+git clone <repo-url> && cd Slopguard
+uv sync --extra dev                 # install dependencies
+uv run pytest                       # 140 tests (unit + security + i18n + browser e2e)
+uv run ruff check . && uv run mypy src
+uv run slopguard scan                # assess the 12-message synthetic mock inbox
+uv run slopguard analyze --sender security@yourbank.example --text "URGENT: verify your account at http://yourbank-secure.tk/login"
+uv run slopguard demo --profile founder
+uv run slopguard serve               # web UI at http://127.0.0.1:8377 (sign in with `uv run slopguard api-token`)
 ```
 
-Configuration: `configs/defaults.yaml` plus optional env vars (see `.env.example`). Database
-defaults to `~/.slopguard/slopguard.db` (override with `SLOGUARD_DB_PATH`).
+Open http://127.0.0.1:8377 → sign in with the local API token → run the synthetic scan from
+Settings → browse the queue. The demo page works without any API key (offline replay).
 
-## Example
+## Interactive demo
 
 ```bash
-$ uv run slopguard analyze --sender security@yourbank.example --text \
-  "URGENT: your account will be closed in 24 hours. Verify your password at http://yourbank-secure.tk/login. Do not call us."
-fraud:     critical  (signals: url.suspicious_tld, url.domain_mismatch, content.urgency, ...)
-origin:    unknown
-action:    deliver_with_warning (approval_required=False, reversible=True)
-receipt:   refused - automation kill switch is ON; no action may be executed
+uv run slopguard serve    # then open /demo
 ```
 
-## Architecture (summary)
+Pick a professional profile and run the comparison: the same 10 synthetic messages are assessed
+by (1) deterministic-only, (2) always-on LLM, (3) adaptive LLM. "Offline replay" uses prerecorded,
+labelled LLM outputs and needs no credentials; "Live inference" makes real API calls on
+synthetic content only and is labelled as such.
 
-`adapters → signals → aggregate → policy → executor → storage`, fronted by a FastAPI app and CLI.
-Adapters declare explicit capabilities; the executor never runs an action the adapter doesn't
-support. Message text only passes through fixed signal extractors — never interpreted as
-instructions. Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+## Architecture
+
+FastAPI + server-rendered Jinja2 (no frontend build step; ADR-0004/0007), one CSS design system
+(`DESIGN.md`), vanilla JS, SQLite persistence, gettext i18n (ADR-0008). All cross-component data
+are versioned pydantic models. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
-## Evaluation
+## Evaluation findings (measured, synthetic data)
+
+Two frozen, hash-pinned synthetic datasets (`scripts/verify_metrics.py` independently recomputes
+every reported metric): `benchmarks/big` (n=81, keyword-heavy) and `benchmarks/challenge`
+(n=100, paraphrase-heavy — never tuned against). High/critical fraud, latest runs:
+
+| Config | big set P/R/F1 (FPR) | challenge P/R/F1 (FPR) |
+|---|---|---|
+| 1. Deterministic baseline | 0.90 / 1.00 / 0.947 (0.032) | 1.00 / 0.56 / 0.72 (0.000) |
+| 2. LLM only | 0.85 / 0.94 / 0.895 (0.048) | 0.50 / 1.00 / 0.667 (0.190) |
+| 3. Hybrid (always-on LLM) | 0.78 / 1.00 / 0.878 (0.079) | 0.57 / 1.00 / 0.727 (0.143) |
+| 5. Adaptive + personalized | 0.82 / 1.00 / 0.900 (0.064) | 0.55 / 1.00 / 0.711 (0.155) |
+
+The honest summary: **on paraphrase-heavy fraud, the LLM layer adds real recall (+7/16 paired
+detections vs deterministic, recall 1.0 vs 0.5625) — but at warn-level false positives (FPR
+0.155), lower repeat stability (0.767 agreement) and inference cost** ($0.0126 / 100 messages,
+~1.5 s avg LLM latency, 65/100 routed). On the keyword-heavy set the deterministic baseline is
+at least as good with zero cost. Important-message suppression is **0 in all configs**.
+All datasets are synthetic with synthetic annotations; these numbers do not estimate
+real-world performance. Full reports: `benchmarks/*/reports/latest.{json,md}`,
+[docs/EVALUATION.md](docs/EVALUATION.md), historical runs incl. failed ones preserved in
+`docs/archive/`.
+
+## Privacy and security model
+
+Local-first: no network calls, no telemetry, no hosted inference by default (provider `none`);
+cloud transmission of real account content is gated behind an explicit opt-in env var with a
+per-message transmission record; message bodies never appear in logs; retention is configurable;
+local auth (bearer token or browser session) is on by default with CSRF protection; strict CSP;
+observe-only policy enforcement with kill switch; URLs/attachments from messages are never
+fetched or executed. Details: [docs/PRIVACY.md](docs/PRIVACY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md),
+[SECURITY.md](SECURITY.md). These are architectural properties, not legal-compliance claims.
+
+## Known limitations
+
+- No AI-authorship classifier (deliberate, ADR-0003): origin is `unknown` without verifiable
+  provenance; statistical detection is not treated as proof.
+- Synthetic evaluation only; no human-validated ground truth yet. Signal evidence strings
+  remain in English (reason codes and labels are translated).
+- Gmail adapter is mock-tested only; no live account access without explicit authorization
+  (onboarding/disconnect flow: [docs/PILOT.md](docs/PILOT.md)).
+- Single-user local server; not multi-user hardened.
+- Full inventory: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Development
 
 ```bash
-uv run slopguard benchmark     # writes benchmarks/reports/benchmark-<ts>.{json,md} + latest.*
+uv run pytest                    # all tests (browser e2e skip cleanly without Chrome)
+uv run ruff check . && uv run ruff format --check . && uv run mypy src
+uv run slopguard benchmark       # dev benchmark (benchmarks/fixtures/)
+uv run slopguard eval2 [--challenge]   # frozen held-out eval, 5 configs (needs MISTRAL_API_KEY for LLM configs)
+sh scripts/i18n.sh               # re-extract UI strings + apply DE/ES translations
 ```
 
-Dev benchmark (30 synthetic fixtures): fraud flagging **P=0.93 R=1.00 F1=0.96**, unwanted
-**P=0.86 R=0.90 F1=0.88**, suppression 0. **Frozen held-out eval (24 challenging cases,
-never tuned against):** deterministic baseline fraud **P=1.00 R=0.89 F1=0.94 FPR=0**;
-hybrid with Mistral LLM **F1=0.89 FPR=0.067**; important-message suppression **0 in all
-configs**; personalization agreement 0.8–1.0 per profile; fraud identical across profiles.
-Full table, latency and cost: [docs/EVALUATION.md](docs/EVALUATION.md). All data synthetic;
-real-world performance will differ.
+Contribute: see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately per
+[SECURITY.md](SECURITY.md). Docs map: [docs/](docs/) — PRD, architecture, threat model, platform
+capabilities, evaluation, privacy, limitations, roadmap, ADRs, and the pre-publication audit
+([docs/RELEASE_AUDIT.md](docs/RELEASE_AUDIT.md)).
 
-## Privacy
+## License status
 
-Local-first: no network calls, no telemetry, no hosted inference (provider `none`), no message
-bodies in the audit log, retention limits, exportable local data. See
-[docs/PRIVACY.md](docs/PRIVACY.md). These are architectural properties, not legal compliance
-claims.
+Not yet licensed. ADR-0006 recommends **Apache-2.0** (MIT as the lighter alternative); the decision
+is pending owner approval and no LICENSE file is committed yet. The repository is currently
+private and unpublished.
 
-## Docs
+## Roadmap
 
-- [docs/PRD.md](docs/PRD.md) — requirements, v0.1 scope, non-goals
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, data flow, trust boundaries
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — assets, attackers, mitigations, residual risks
-- [docs/PLATFORM_CAPABILITIES.md](docs/PLATFORM_CAPABILITIES.md) — channel/adapter capability matrix
-- [docs/EVALUATION.md](docs/EVALUATION.md) — benchmark methodology and integrity rules
-- [docs/PRIVACY.md](docs/PRIVACY.md) — data handling
-- [docs/LIMITATIONS.md](docs/LIMITATIONS.md) — honest inventory of what is missing/unverified
-- [docs/ROADMAP.md](docs/ROADMAP.md) — P1/P2 phases
-- [docs/adr/](docs/adr/) — architecture decision records
-- [GLOSSARY.md](GLOSSARY.md) — domain vocabulary
-
-## Contributing & security
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately per
-[SECURITY.md](SECURITY.md). License: not yet chosen — see ADR-0006 (Apache-2.0 recommended);
-the repository is currently private and unpublished.
+Short version — see [docs/ROADMAP.md](docs/ROADMAP.md): human-validated evaluation set, local
+embeddings to cut LLM calls, controlled read-only Gmail pilot, then write-capable actions only
+after FPR ≤ 0.10 and stability ≥ 0.85 on a larger human-validated set (current go/no-go criteria,
+three currently unmet — see `docs/archive/VALUE_VALIDATION_DELIVERY.md`).
