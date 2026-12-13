@@ -43,6 +43,10 @@ PRICE_OUT_PER_M = 0.60
 FRAUD_ORDER = ["no_identified_risk_indicators", "low", "moderate", "high", "critical", "insufficient_information"]
 IMP_ORDER = ["ordinary", "unknown", "potentially_important", "consequential"]
 REL_ORDER = ["low", "unknown", "medium", "high"]
+# Dataset labels use "none" where the assessment enum uses "no_identified_risk_indicators".
+LABEL_FRANK = {"none": 0, "low": 1, "moderate": 2, "high": 3, "critical": 4, "insufficient_information": 4}
+FRAUD_HC = {"high", "critical"}
+FRAUD_MOD_PLUS = {"moderate", "high", "critical"}
 
 
 def load_split(big_dir: Path, split: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -102,11 +106,11 @@ def _spearman(xs: list[float], ys: list[float]) -> float:
 
 
 def _metrics(rows: list[dict], results: list[Any]) -> dict[str, Any]:
-    def fraud_counts(threshold_idx: int) -> dict[str, float]:
+    def fraud_counts(threshold: set[str]) -> dict[str, float]:
         tp = fp = fn = tn = 0
         for raw, res in zip(rows, results, strict=True):
-            lf = _idx(FRAUD_ORDER, raw["labels"].get("fraud", "none")) >= threshold_idx
-            pf = _idx(FRAUD_ORDER, res.assessment.fraud_risk.level) >= threshold_idx
+            lf = raw["labels"].get("fraud", "none") in threshold
+            pf = res.assessment.fraud_risk.level in threshold
             tp += lf and pf
             fp += pf and not lf
             fn += lf and not pf
@@ -162,7 +166,7 @@ def _metrics(rows: list[dict], results: list[Any]) -> dict[str, Any]:
             + _idx(REL_ORDER, a.relevance.level)
         )
         ideal_scores.append(
-            _idx(FRAUD_ORDER, labels.get("fraud", "none"))
+            LABEL_FRANK.get(labels.get("fraud", "none"), 0)
             + 2 * (2 if labels.get("important") else 0)
             + (0 if labels.get("unwanted") else 1)
         )
@@ -170,8 +174,8 @@ def _metrics(rows: list[dict], results: list[Any]) -> dict[str, Any]:
     r = utp / (utp + ufn) if utp + ufn else 0.0
     uf1 = 2 * p * r / (p + r) if p + r else 0.0
     return {
-        "fraud_high_critical": fraud_counts(3),
-        "fraud_moderate_plus": fraud_counts(2),
+        "fraud_high_critical": fraud_counts(FRAUD_HC),
+        "fraud_moderate_plus": fraud_counts(FRAUD_MOD_PLUS),
         "unwanted": {
             "precision": round(p, 4),
             "recall": round(r, 4),

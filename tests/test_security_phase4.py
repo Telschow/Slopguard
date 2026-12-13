@@ -232,3 +232,22 @@ def test_mistral_provider_retries_on_429() -> None:
     assert calls["n"] == 3
     assert not res.abstained
     assert res.input_tokens == 10 and res.output_tokens == 20
+
+
+def test_eval2_label_ranking_alignment() -> None:
+    """Regression: dataset label 'none' must rank as NO fraud (not highest).
+
+    evalrunner2 previously mapped unknown labels to len(order), which counted
+    every 'none' label as a fraud positive and corrupted all fraud metrics.
+    """
+    from pathlib import Path
+
+    from slopguard.evalrunner2 import FRAUD_HC, FRAUD_MOD_PLUS, LABEL_FRANK, load_split
+
+    assert LABEL_FRANK["none"] == 0 < LABEL_FRANK["moderate"] < LABEL_FRANK["high"]
+    assert "none" not in FRAUD_HC and "none" not in FRAUD_MOD_PLUS
+    big = Path(__file__).resolve().parents[1] / "benchmarks" / "big"
+    rows, _manifest = load_split(big, "test")
+    for r in rows:
+        lab = r["labels"].get("fraud", "none")
+        assert lab in LABEL_FRANK, f"unmapped label {lab!r} in {r['id']}"

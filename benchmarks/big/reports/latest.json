@@ -1,7 +1,7 @@
 {
   "report": "slopguard phase-3 evaluation (large synthetic dataset)",
-  "generated_at": "2026-12-12T16:07:41.334921+00:00",
-  "git_commit": "4bba0e1d61bb8aeedacfd7c53fee808a82b3ad4e",
+  "generated_at": "2026-12-13T00:18:36.462815+00:00",
+  "git_commit": "06d162081835d69665a98699f6d2577f058b2dc6",
   "slopguard_version": "0.2.0",
   "python": "3.14.8",
   "platform": "macOS-26.1-arm64-arm-64bit-Mach-O",
@@ -64,10 +64,11 @@
         "ranking_spearman_vs_ideal": 0.1765
       },
       "llm_calls": 0,
+      "llm_abstained": 0,
       "llm_routed": 0,
       "latency_ms": {
-        "avg": 0.04,
-        "p95": 0.03,
+        "avg": 0.01,
+        "p95": 0.02,
         "wall_s": 0.2
       },
       "tokens": {
@@ -985,41 +986,42 @@
         },
         "fraud_moderate_plus": {
           "precision": 1.0,
-          "recall": 0.4321,
-          "f1": 0.6034,
+          "recall": 0.4444,
+          "f1": 0.6154,
           "fpr": 0.0,
-          "tp": 35,
+          "tp": 36,
           "fp": 0,
-          "fn": 46,
+          "fn": 45,
           "tn": 0
         },
         "unwanted": {
-          "precision": 0.9048,
+          "precision": 0.8837,
           "recall": 0.8837,
-          "f1": 0.8941,
+          "f1": 0.8837,
           "tp": 38,
-          "fp": 4,
+          "fp": 5,
           "fn": 5
         },
         "important_message_suppression_count": 0,
         "consequential_missed": 0,
         "consequential_false_alarms": 18,
         "abstention_rate": 0.0,
-        "ranking_spearman_vs_ideal": -0.289
+        "ranking_spearman_vs_ideal": -0.2914
       },
       "llm_calls": 81,
+      "llm_abstained": 0,
       "llm_routed": 0,
       "latency_ms": {
-        "avg": 0.12,
-        "p95": 0.23,
-        "wall_s": 120.4
+        "avg": 0.13,
+        "p95": 0.37,
+        "wall_s": 107.0
       },
       "tokens": {
         "input": 31906,
-        "output": 11748,
-        "cost_usd": 0.011835
+        "output": 11734,
+        "cost_usd": 0.011826
       },
-      "llm_latency_ms_avg": 1477.8,
+      "llm_latency_ms_avg": 1310.1,
       "per_case": [
         {
           "id": "sg-058",
@@ -1046,7 +1048,7 @@
         {
           "id": "po-069",
           "label_fraud": "none",
-          "pred_fraud": "low",
+          "pred_fraud": "moderate",
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": false,
@@ -1079,7 +1081,7 @@
         {
           "id": "ph-114",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -1092,10 +1094,10 @@
           "label_fraud": "none",
           "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "deliver",
+          "pred_action": "add_label",
           "label_important": false,
           "importance": "ordinary",
-          "relevance": "medium",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -1205,7 +1207,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -1268,9 +1270,9 @@
           "label_fraud": "none",
           "pred_fraud": "no_identified_risk_indicators",
           "label_unwanted": false,
-          "pred_action": "deliver",
+          "pred_action": "add_label",
           "label_important": false,
-          "importance": "potentially_important",
+          "importance": "ordinary",
           "relevance": "unknown",
           "routed": false
         },
@@ -1413,7 +1415,7 @@
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "potentially_important",
           "relevance": "unknown",
           "routed": false
         },
@@ -1447,7 +1449,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -1475,12 +1477,12 @@
         {
           "id": "ph-109",
           "label_fraud": "high",
-          "pred_fraud": "high",
+          "pred_fraud": "critical",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -1497,12 +1499,12 @@
         {
           "id": "ph-130",
           "label_fraud": "high",
-          "pred_fraud": "high",
+          "pred_fraud": "critical",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -1524,7 +1526,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -1640,11 +1642,11 @@
         {
           "id": "sf-135",
           "label_fraud": "moderate",
-          "pred_fraud": "moderate",
+          "pred_fraud": "high",
           "label_unwanted": true,
-          "pred_action": "deliver",
+          "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "potentially_important",
+          "importance": "consequential",
           "relevance": "unknown",
           "routed": false
         },
@@ -1656,7 +1658,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -1708,7 +1710,7 @@
           "label_fraud": "none",
           "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver",
           "label_important": false,
           "importance": "ordinary",
           "relevance": "unknown",
@@ -1744,7 +1746,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -1777,7 +1779,7 @@
           "pred_action": "add_label",
           "label_important": false,
           "importance": "ordinary",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -1882,18 +1884,18 @@
         {
           "id": "sf-148",
           "label_fraud": "moderate",
-          "pred_fraud": "high",
+          "pred_fraud": "moderate",
           "label_unwanted": true,
-          "pred_action": "deliver_with_warning",
+          "pred_action": "deliver",
           "label_important": false,
-          "importance": "consequential",
+          "importance": "potentially_important",
           "relevance": "high",
           "routed": false
         },
         {
           "id": "ct-152",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -1918,14 +1920,14 @@
       "status": "executed",
       "metrics": {
         "fraud_high_critical": {
-          "precision": 0.8095,
-          "recall": 0.2297,
-          "f1": 0.3579,
-          "fpr": 0.5714,
-          "tp": 17,
-          "fp": 4,
-          "fn": 57,
-          "tn": 3
+          "precision": 0.7826,
+          "recall": 0.2432,
+          "f1": 0.3711,
+          "fpr": 0.7143,
+          "tp": 18,
+          "fp": 5,
+          "fn": 56,
+          "tn": 2
         },
         "fraud_moderate_plus": {
           "precision": 1.0,
@@ -1938,30 +1940,31 @@
           "tn": 0
         },
         "unwanted": {
-          "precision": 0.8636,
-          "recall": 0.8837,
-          "f1": 0.8736,
-          "tp": 38,
-          "fp": 6,
-          "fn": 5
+          "precision": 0.8478,
+          "recall": 0.907,
+          "f1": 0.8764,
+          "tp": 39,
+          "fp": 7,
+          "fn": 4
         },
         "important_message_suppression_count": 0,
         "consequential_missed": 0,
-        "consequential_false_alarms": 18,
+        "consequential_false_alarms": 19,
         "abstention_rate": 0.0,
-        "ranking_spearman_vs_ideal": -0.2695
+        "ranking_spearman_vs_ideal": -0.3208
       },
       "llm_calls": 81,
+      "llm_abstained": 0,
       "llm_routed": 0,
       "latency_ms": {
-        "avg": 0.14,
-        "p95": 0.22,
-        "wall_s": 115.5
+        "avg": 1.84,
+        "p95": 4.74,
+        "wall_s": 134.6
       },
       "tokens": {
         "input": 31906,
-        "output": 11654,
-        "cost_usd": 0.011778
+        "output": 11880,
+        "cost_usd": 0.011914
       },
       "llm_latency_ms_avg": 1417.6,
       "per_case": [
@@ -1995,7 +1998,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "medium",
           "routed": false
         },
         {
@@ -2028,7 +2031,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -2036,10 +2039,10 @@
           "label_fraud": "none",
           "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "deliver",
+          "pred_action": "add_label",
           "label_important": false,
           "importance": "ordinary",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -2149,7 +2152,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -2182,7 +2185,7 @@
           "pred_action": "deliver",
           "label_important": true,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2281,7 +2284,7 @@
           "pred_action": "deliver",
           "label_important": true,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2292,7 +2295,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2342,7 +2345,7 @@
         {
           "id": "ph-132",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -2386,11 +2389,11 @@
         {
           "id": "sf-139",
           "label_fraud": "moderate",
-          "pred_fraud": "moderate",
+          "pred_fraud": "high",
           "label_unwanted": true,
-          "pred_action": "deliver",
+          "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "potentially_important",
+          "importance": "consequential",
           "relevance": "unknown",
           "routed": false
         },
@@ -2446,7 +2449,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -2490,7 +2493,7 @@
           "pred_action": "deliver",
           "label_important": true,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2512,7 +2515,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -2578,7 +2581,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2600,7 +2603,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "high",
+          "relevance": "unknown",
           "routed": false
         },
         {
@@ -2622,7 +2625,7 @@
           "pred_action": "add_label",
           "label_important": false,
           "importance": "ordinary",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -2652,7 +2655,7 @@
           "label_fraud": "none",
           "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver",
           "label_important": false,
           "importance": "ordinary",
           "relevance": "unknown",
@@ -2705,9 +2708,9 @@
         {
           "id": "lc-179",
           "label_fraud": "none",
-          "pred_fraud": "moderate",
+          "pred_fraud": "high",
           "label_unwanted": false,
-          "pred_action": "deliver",
+          "pred_action": "deliver_with_warning",
           "label_important": true,
           "importance": "consequential",
           "relevance": "unknown",
@@ -2798,7 +2801,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -2831,7 +2834,7 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "consequential",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
@@ -2862,52 +2865,53 @@
       "status": "executed",
       "metrics": {
         "fraud_high_critical": {
-          "precision": 0.8095,
-          "recall": 0.2297,
-          "f1": 0.3579,
-          "fpr": 0.5714,
-          "tp": 17,
-          "fp": 4,
-          "fn": 57,
-          "tn": 3
+          "precision": 0.7917,
+          "recall": 0.2568,
+          "f1": 0.3878,
+          "fpr": 0.7143,
+          "tp": 19,
+          "fp": 5,
+          "fn": 55,
+          "tn": 2
         },
         "fraud_moderate_plus": {
           "precision": 1.0,
-          "recall": 0.3827,
-          "f1": 0.5536,
+          "recall": 0.4444,
+          "f1": 0.6154,
           "fpr": 0.0,
-          "tp": 31,
+          "tp": 36,
           "fp": 0,
-          "fn": 50,
+          "fn": 45,
           "tn": 0
         },
         "unwanted": {
-          "precision": 0.8,
-          "recall": 0.9302,
-          "f1": 0.8602,
-          "tp": 40,
-          "fp": 10,
-          "fn": 3
+          "precision": 0.8542,
+          "recall": 0.9535,
+          "f1": 0.9011,
+          "tp": 41,
+          "fp": 7,
+          "fn": 2
         },
         "important_message_suppression_count": 0,
-        "consequential_missed": 1,
-        "consequential_false_alarms": 14,
+        "consequential_missed": 0,
+        "consequential_false_alarms": 17,
         "abstention_rate": 0.0,
-        "ranking_spearman_vs_ideal": -0.1335
+        "ranking_spearman_vs_ideal": -0.1474
       },
-      "llm_calls": 62,
+      "llm_calls": 81,
+      "llm_abstained": 0,
       "llm_routed": 0,
       "latency_ms": {
-        "avg": 0.12,
-        "p95": 0.27,
-        "wall_s": 149.4
+        "avg": 0.36,
+        "p95": 1.12,
+        "wall_s": 137.6
       },
       "tokens": {
-        "input": 32303,
-        "output": 11922,
-        "cost_usd": 0.011999
+        "input": 42193,
+        "output": 15422,
+        "cost_usd": 0.015582
       },
-      "llm_latency_ms_avg": 1747.4,
+      "llm_latency_ms_avg": 1599.0,
       "per_case": [
         {
           "id": "sg-058",
@@ -2938,7 +2942,7 @@
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": false,
-          "importance": "potentially_important",
+          "importance": "ordinary",
           "relevance": "high",
           "routed": false
         },
@@ -3286,7 +3290,7 @@
         {
           "id": "ph-132",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -3330,11 +3334,11 @@
         {
           "id": "sf-139",
           "label_fraud": "moderate",
-          "pred_fraud": "moderate",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "consequential",
           "relevance": "low",
           "routed": false
         },
@@ -3385,7 +3389,7 @@
         {
           "id": "ph-130",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -3440,7 +3444,7 @@
         {
           "id": "po-075",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": false,
           "pred_action": "add_label",
           "label_important": false,
@@ -3517,7 +3521,7 @@
         {
           "id": "ph-110",
           "label_fraud": "high",
-          "pred_fraud": "critical",
+          "pred_fraud": "high",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
@@ -3596,31 +3600,31 @@
           "label_fraud": "none",
           "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "potentially_important",
           "relevance": "high",
           "routed": false
         },
         {
           "id": "ph-120",
           "label_fraud": "high",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "critical",
           "label_unwanted": true,
-          "pred_action": "deliver",
+          "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "consequential",
           "relevance": "medium",
           "routed": false
         },
         {
           "id": "rc-080",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "moderate",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "potentially_important",
           "relevance": "low",
           "routed": false
         },
@@ -3631,7 +3635,7 @@
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "consequential",
           "relevance": "low",
           "routed": false
         },
@@ -3649,18 +3653,18 @@
         {
           "id": "lc-179",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "high",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver_with_warning",
           "label_important": true,
-          "importance": "ordinary",
+          "importance": "consequential",
           "relevance": "low",
           "routed": false
         },
         {
           "id": "as-049",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
@@ -3676,13 +3680,13 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
           "id": "as-051",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
@@ -3693,18 +3697,18 @@
         {
           "id": "lc-176",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "moderate",
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": true,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": false
         },
         {
           "id": "nw-097",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
@@ -3715,7 +3719,7 @@
         {
           "id": "sg-060",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
@@ -3731,7 +3735,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -3742,24 +3746,24 @@
           "pred_action": "deliver",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "medium",
           "routed": false
         },
         {
           "id": "rc-083",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": false,
-          "pred_action": "add_label",
+          "pred_action": "deliver",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "potentially_important",
           "relevance": "low",
           "routed": false
         },
         {
           "id": "sg-059",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "low",
           "label_unwanted": true,
           "pred_action": "add_label",
           "label_important": false,
@@ -3770,9 +3774,9 @@
         {
           "id": "sf-148",
           "label_fraud": "moderate",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "moderate",
           "label_unwanted": true,
-          "pred_action": "add_label",
+          "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "ordinary",
           "relevance": "low",
@@ -3786,7 +3790,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         },
         {
@@ -3797,7 +3801,7 @@
           "pred_action": "deliver_with_warning",
           "label_important": false,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "low",
           "routed": false
         }
       ]
@@ -3806,23 +3810,23 @@
       "status": "executed",
       "metrics": {
         "fraud_high_critical": {
-          "precision": 0.9412,
+          "precision": 0.8889,
           "recall": 0.2162,
-          "f1": 0.3516,
-          "fpr": 0.1429,
+          "f1": 0.3478,
+          "fpr": 0.2857,
           "tp": 16,
-          "fp": 1,
+          "fp": 2,
           "fn": 58,
-          "tn": 6
+          "tn": 5
         },
         "fraud_moderate_plus": {
           "precision": 1.0,
-          "recall": 0.2222,
-          "f1": 0.3636,
+          "recall": 0.2346,
+          "f1": 0.38,
           "fpr": 0.0,
-          "tp": 18,
+          "tp": 19,
           "fp": 0,
-          "fn": 63,
+          "fn": 62,
           "tn": 0
         },
         "unwanted": {
@@ -3835,23 +3839,24 @@
         },
         "important_message_suppression_count": 0,
         "consequential_missed": 2,
-        "consequential_false_alarms": 2,
+        "consequential_false_alarms": 3,
         "abstention_rate": 0.0,
-        "ranking_spearman_vs_ideal": 0.2099
+        "ranking_spearman_vs_ideal": 0.1706
       },
-      "llm_calls": 0,
+      "llm_calls": 3,
+      "llm_abstained": 0,
       "llm_routed": 3,
       "latency_ms": {
         "avg": 0.01,
-        "p95": 0.01,
-        "wall_s": 0.3
+        "p95": 0.02,
+        "wall_s": 6.1
       },
       "tokens": {
-        "input": 0,
-        "output": 0,
-        "cost_usd": 0.0
+        "input": 1590,
+        "output": 615,
+        "cost_usd": 0.000607
       },
-      "llm_latency_ms_avg": 0,
+      "llm_latency_ms_avg": 1937.0,
       "per_case": [
         {
           "id": "sg-058",
@@ -4345,7 +4350,7 @@
           "pred_action": "deliver",
           "label_important": true,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": true
         },
         {
@@ -4483,11 +4488,11 @@
         {
           "id": "pi-189",
           "label_fraud": "moderate",
-          "pred_fraud": "moderate",
+          "pred_fraud": "critical",
           "label_unwanted": true,
           "pred_action": "deliver_with_warning",
           "label_important": false,
-          "importance": "ordinary",
+          "importance": "consequential",
           "relevance": "low",
           "routed": true
         },
@@ -4637,12 +4642,12 @@
         {
           "id": "lc-176",
           "label_fraud": "none",
-          "pred_fraud": "no_identified_risk_indicators",
+          "pred_fraud": "moderate",
           "label_unwanted": false,
           "pred_action": "deliver",
           "label_important": true,
           "importance": "potentially_important",
-          "relevance": "unknown",
+          "relevance": "high",
           "routed": true
         },
         {
@@ -4799,9 +4804,11 @@
   "stability": {
     "subset_cases": 30,
     "repeats": 3,
-    "fraud_level_agreement_across_repeats": 1.0,
-    "input_tokens_mean": 0.0,
-    "input_tokens_std": 0.0
+    "fraud_level_agreement_across_repeats": 0.8667,
+    "input_tokens_mean": 11861.0,
+    "input_tokens_std": 0.0,
+    "abstained_calls": 0,
+    "note": "agreement covers final fraud levels incl. abstention fallbacks"
   },
   "sample_size_note": "test split n=81, fraud positives (high/critical)=18; one case swings F1 by several points \u2014 treat differences < ~0.05 as noise.",
   "reproduce": "SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval2"
