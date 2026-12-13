@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="muted small">SlopGuard is a local, authenticated app. Enter the API token to continue.
+Get it with <code>slopguard api-token</code> (or set <code>SLOGUARD_API_TOKEN</code>).</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/login">
+  <input type="password" name="token" placeholder="API token" autocomplete="current-password" required>
+  <button type="submit">Sign in</button>
+</form>
+{% endblock %}

@@ -257,6 +257,7 @@ def run_eval2(
             "status": "executed",
             "metrics": _metrics(test_rows, results),
             "llm_calls": sum(1 for r in results if r.llm and not r.llm.abstained),
+            "llm_abstained": sum(1 for r in results if r.llm and r.llm.abstained),
             "llm_routed": routed,
             "latency_ms": {
                 "avg": round(sum(lat) / len(lat), 2),
@@ -314,6 +315,7 @@ def run_eval2(
         envs = envelopes_test[:stability_cases]
         runs: list[list[str]] = []
         tok_ins: list[int] = []
+        abstained_calls = 0
         for _ in range(stability_repeats):
             prefs = UserPreferences(inference_provider=llm_provider.name)
             s.inference_routing = "always"
@@ -330,6 +332,7 @@ def run_eval2(
             res = [p.process(e, execute=False) for e in envs]
             runs.append([r.assessment.fraud_risk.level for r in res])
             tok_ins.append(sum(r.llm.input_tokens for r in res if r.llm))
+            abstained_calls += sum(1 for r in res if r.llm and r.llm.abstained)
         n = len(subset)
         agree = sum(1 for i in range(n) if runs[0][i] == runs[1][i] == runs[2][i]) / n
         mean_tok = sum(tok_ins) / len(tok_ins)
@@ -340,6 +343,8 @@ def run_eval2(
             "fraud_level_agreement_across_repeats": round(agree, 4),
             "input_tokens_mean": round(mean_tok, 1),
             "input_tokens_std": round(var_tok, 1),
+            "abstained_calls": abstained_calls,
+            "note": "agreement covers final fraud levels incl. abstention fallbacks",
         }
 
     try:

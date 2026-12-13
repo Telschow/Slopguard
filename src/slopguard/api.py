@@ -11,8 +11,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
@@ -23,7 +23,7 @@ from .adapters.mock import MockInboxAdapter
 from .benchmark import latest_report
 from .config import Settings
 from .feedback import propose_from_feedback, propose_trusted_relationship
-from .inference import NullProvider, make_provider
+from .inference import InferenceProvider, NullProvider, make_provider
 from .models import (
     FeedbackKind,
     ProtectionMode,
@@ -31,7 +31,7 @@ from .models import (
     UserPreferences,
     utcnow,
 )
-from .pipeline import Pipeline
+from .pipeline import Pipeline, ProcessResult
 from .profiles import BUILTIN_PROFILES, RelevanceProfile
 from .security import get_or_create_api_token, issue_csrf_cookie, verify_bearer, verify_csrf
 from .storage import Repository
@@ -103,14 +103,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api_token = get_or_create_api_token(settings)
 
+    PUBLIC_PATHS = {"/api/health", "/login"}
+
     def require_token(request: Request) -> None:
-        """Local API is authenticated BY DEFAULT (env token or persisted random token)."""
-        if request.url.path == "/api/health":
-            return  # liveness probe: no data
+        """Local app is authenticated BY DEFAULT (env token or persisted random token).
+
+        API clients send `Authorization: Bearer <token>`; the browser UI carries
+        the same token in an httponly, samesite=lax cookie set by /login.
+        """
+        if request.url.path in PUBLIC_PATHS:
+            return  # liveness probe / login form: no data
         auth = request.headers.get("authorization", "")
         bearer = auth.removeprefix("Bearer ").strip()
-        if not verify_bearer(bearer, api_token):
-            raise HTTPException(status_code=401, detail="missing or invalid bearer token")
+        token = bearer or request.cookies.get("sg_auth", "")
+        if not verify_bearer(token, api_token):
+            if request.url.path.startswith("/api/"):
+                raise HTTPException(status_code=401, detail="missing or invalid bearer token")
+            raise HTTPException(status_code=303, headers={"Location": "/login"})
 
     app = FastAPI(title="SlopGuard", version=__version__, lifespan=lifespan, dependencies=[Depends(require_token)])
     app.state.api_token = api_token
@@ -395,6 +404,176 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 }
             )
         return JSONResponse({"profile": profile, "synthetic": True, "llm": False, "results": out})
+
+    # ---------------------------------------------------------- demo compare
+    demo_dir = Path(__file__).resolve().parents[2] / "examples"
+
+    def _demo_rows() -> list[dict]:
+        import json as _json
+
+        return [
+            _json.loads(line) for line in (demo_dir / "demo_messages.jsonl").read_text().splitlines() if line.strip()
+        ]
+
+    def _demo_row(r: ProcessResult) -> dict:
+        """Compact per-message result row shared by live runs and replay rows."""
+        a = r.assessment
+        routing = a.llm_routing or {}
+        llm = r.llm
+        return {
+            "fraud_risk": a.fraud_risk.level,
+            "relevance": a.relevance.level,
+            "relevance_rules": a.relevance.matched_rules,
+            "quality": a.quality.classification,
+            "importance": a.importance.category,
+            "proposed_action": r.decision.proposed_action.action,
+            "reason_codes": r.decision.reason_codes,
+            "routed_to_llm": routing.get("route_to_llm"),
+            "routing_reasons": routing.get("reasons", []),
+            "llm_intent": llm.assessment.intent if llm and llm.assessment else None,
+            "llm_fraud": llm.assessment.fraud_risk if llm and llm.assessment else None,
+            "llm_manipulation": llm.assessment.manipulation_indicators if llm and llm.assessment else [],
+            "llm_abstained": llm.abstained if llm else None,
+            "llm_reasons": llm.assessment.reasons if llm and llm.assessment else [],
+            "input_tokens": llm.input_tokens if llm else 0,
+            "output_tokens": llm.output_tokens if llm else 0,
+            "latency_ms": round(llm.latency_ms if llm else 0.0, 1),
+        }
+
+    @app.post("/api/demo/compare")
+    def demo_compare(profile: str = "pm", mode: str = "offline") -> JSONResponse:
+        """Same synthetic inbox under three processing modes: deterministic-only,
+        always-on LLM, adaptive routing. mode=offline serves PRERECORDED LLM rows
+        (examples/demo_replay.json) and computes only the deterministic column
+        live; mode=live performs real inference (requires a configured provider)."""
+        import copy as _copy
+        import json as _json
+
+        profile_obj = BUILTIN_PROFILES.get(profile)
+        if profile_obj is None:
+            return JSONResponse({"error": "unknown profile"}, status_code=404)
+        if mode not in ("offline", "live"):
+            return JSONResponse({"error": "mode must be offline or live"}, status_code=400)
+        rows = _demo_rows()
+        envelopes = [
+            normalize_text_envelope(
+                raw["text"],
+                sender=raw.get("sender"),
+                subject=raw.get("subject"),
+                settings=settings,
+                known_contact=raw.get("known_contact"),
+            )
+            for raw in rows
+        ]
+
+        def _pipe(routing: str, provider: InferenceProvider | None) -> Pipeline:
+            s = _copy.copy(settings)
+            s.inference_routing = routing
+            prefs = UserPreferences(
+                inference_provider=(provider.name if provider is not None and provider.name != "none" else "none")
+            )
+            return Pipeline(
+                ManualAdapter(),
+                repo,
+                prefs,
+                provider=provider,
+                profile=profile_obj,
+                settings=s,
+                inference_max_tokens=settings.inference_max_tokens,
+                inference_timeout_s=settings.inference_timeout_s,
+            )
+
+        # Deterministic column: always computed live on this machine.
+        det_pipe = _pipe("never", NullProvider())
+        det = {
+            raw["id"]: _demo_row(det_pipe.process(env, execute=False)) for raw, env in zip(rows, envelopes, strict=True)
+        }
+
+        live_inference = False
+        if mode == "live":
+            if settings.inference_provider == "none":
+                return JSONResponse(
+                    {"error": "live mode needs an inference provider (SLOGUARD_INFERENCE_PROVIDER + API key)"},
+                    status_code=503,
+                )
+            provider = make_provider(settings)
+            always = {
+                raw["id"]: _demo_row(_pipe("always", provider).process(env, execute=False))
+                for raw, env in zip(rows, envelopes, strict=True)
+            }
+            adaptive = {
+                raw["id"]: _demo_row(_pipe("adaptive", provider).process(env, execute=False))
+                for raw, env in zip(rows, envelopes, strict=True)
+            }
+            live_inference = True
+            replay_meta: dict[str, Any] | None = None
+        else:
+            replay_path = demo_dir / "demo_replay.json"
+            if not replay_path.exists():
+                return JSONResponse(
+                    {"error": "offline replay file missing: examples/demo_replay.json"}, status_code=503
+                )
+            replay = _json.loads(replay_path.read_text())
+            replay_meta = replay.get("meta", {})
+            cfg = replay.get("configs", {}).get(profile)
+            if cfg is None:
+                return JSONResponse({"error": f"no prerecorded rows for profile {profile}"}, status_code=404)
+            always = cfg.get("always", {})
+            adaptive = cfg.get("adaptive", {})
+
+        messages = [
+            {
+                "id": raw["id"],
+                "subject": raw.get("subject"),
+                "sender": raw.get("sender"),
+                "det": det[raw["id"]],
+                "always": always.get(raw["id"]),
+                "adaptive": adaptive.get(raw["id"]),
+            }
+            for raw in rows
+        ]
+        adaptive_routed = sum(1 for m in messages if (m["adaptive"] or {}).get("routed_to_llm"))
+        summary = {
+            "messages": len(messages),
+            "adaptive_routed_to_llm": adaptive_routed,
+            "always_llm_calls": sum(1 for m in messages if (m["always"] or {}).get("llm_intent") is not None),
+            "adaptive_llm_calls": sum(1 for m in messages if (m["adaptive"] or {}).get("llm_intent") is not None),
+            "always_tokens_in": sum((m["always"] or {}).get("input_tokens", 0) for m in messages),
+            "adaptive_tokens_in": sum((m["adaptive"] or {}).get("input_tokens", 0) for m in messages),
+        }
+        return JSONResponse(
+            {
+                "profile": profile,
+                "mode": mode,
+                "live_inference": live_inference,
+                "synthetic": True,
+                "replay_meta": replay_meta,
+                "messages": messages,
+                "summary": summary,
+            }
+        )
+
+    # ------------------------------------------------------------- auth UI
+    @app.get("/login", response_class=HTMLResponse)
+    def login_page(request: Request, error: str = "") -> HTMLResponse:
+        return templates.TemplateResponse(request, "login.html", {"version": __version__, "error": error})
+
+    @app.post("/login")
+    def login_submit(request: Request, token: str = Form(...)) -> Response:
+        token = token.strip()
+        if verify_bearer(token, api_token):
+            resp = RedirectResponse("/", status_code=303)
+            resp.set_cookie("sg_auth", token, httponly=True, samesite="lax")
+            return resp
+        return templates.TemplateResponse(
+            request, "login.html", {"version": __version__, "error": "Invalid token."}, status_code=401
+        )
+
+    @app.get("/logout")
+    def logout() -> RedirectResponse:
+        resp = RedirectResponse("/login", status_code=303)
+        resp.delete_cookie("sg_auth")
+        return resp
 
     # ------------------------------------------------------------------ UI
     def _page(request: Request, template: str, **ctx: Any) -> HTMLResponse:

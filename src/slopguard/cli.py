@@ -362,6 +362,13 @@ def cmd_eval2(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_api_token(args: argparse.Namespace, settings: Settings) -> int:
+    from .security import get_or_create_api_token
+
+    print(get_or_create_api_token(settings))
+    return 0
+
+
 def cmd_disconnect(args: argparse.Namespace, settings: Settings) -> int:
     """Disconnect an account: remove stored credentials and delete its local messages."""
     if args.service == "gmail":
@@ -479,6 +486,9 @@ def build_parser() -> argparse.ArgumentParser:
     ev2 = sub.add_parser("eval2", help="phase-3 large eval: 5 configs on frozen test split (200+ dataset)")
     ev2.add_argument("--db", help="scratch db path")
     ev2.set_defaults(func=cmd_eval2)
+
+    at = sub.add_parser("api-token", help="print the local API token (for the web UI sign-in or Bearer auth)")
+    at.set_defaults(func=cmd_api_token)
 
     dc = sub.add_parser("disconnect", help="remove stored credentials and local data for a service")
     dc.add_argument("service", choices=["gmail"])

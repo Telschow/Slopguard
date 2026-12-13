@@ -125,3 +125,110 @@ def test_wipe_requires_yes(settings, tmp_path, monkeypatch) -> None:
     rc = main(["wipe"])
     assert rc == 2
     assert settings.db_path.exists() or True  # db may not exist yet in tmp
+
+
+def test_browser_login_cookie_flow(settings) -> None:
+    """HTML pages redirect to /login without a token; the sg_auth cookie unlocks them."""
+    client = TestClient(create_app(settings))  # no bearer header
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/login"
+    assert client.get("/login").status_code == 200
+    # wrong token rejected
+    r = client.post("/login", data={"token": "wrong"}, follow_redirects=False)
+    assert r.status_code == 401
+    # right token sets httponly cookie and redirects
+    r = client.post("/login", data={"token": "test-token"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert "sg_auth=test-token" in r.headers["set-cookie"]
+    assert "httponly" in r.headers["set-cookie"].lower()
+    client.cookies.set("sg_auth", "test-token")
+    assert client.get("/").status_code == 200
+    assert client.get("/demo").status_code == 200
+    # logout clears it
+    client.get("/logout", follow_redirects=False)
+    client.cookies.clear()
+    assert client.get("/", follow_redirects=False).status_code == 303
+
+
+def test_demo_compare_offline_serves_prerecorded_and_live_det(settings) -> None:
+    """Offline compare: deterministic column computed, LLM columns from labelled replay file."""
+    client = TestClient(create_app(settings), headers=AUTH)
+    r = client.post("/api/demo/compare?profile=pm&mode=offline")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["live_inference"] is False
+    assert data["mode"] == "offline"
+    assert data["replay_meta"]["messages_synthetic"] is True
+    assert "PRERECORDED" in data["replay_meta"]["note"]
+    assert len(data["messages"]) == 10
+    for m in data["messages"]:
+        assert m["det"]["proposed_action"]  # deterministic always computed
+    assert data["summary"]["adaptive_routed_to_llm"] <= data["summary"]["messages"]
+
+
+def test_demo_compare_live_requires_provider(settings, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "inference_provider", "none")
+    client = TestClient(create_app(settings), headers=AUTH)
+    r = client.post("/api/demo/compare?profile=pm&mode=live")
+    assert r.status_code == 503
+    assert "provider" in r.json()["error"]
+
+
+def test_demo_compare_rejects_bad_mode_and_profile(settings) -> None:
+    client = TestClient(create_app(settings), headers=AUTH)
+    assert client.post("/api/demo/compare?profile=pm&mode=bogus").status_code == 400
+    assert client.post("/api/demo/compare?profile=nope&mode=offline").status_code == 404
+
+
+def test_mistral_provider_retries_on_429() -> None:
+    """429 responses are retried with backoff; success on 3rd attempt is returned."""
+    import httpx
+
+    from slopguard.inference.mistral import MistralProvider
+
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(429, json={"message": "rate limited"})
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": (
+                                '{"intent":"x","specificity":"low","quality":"templated",'
+                                '"relevance":"low","fraud_risk":"no_identified_risk_indicators",'
+                                '"importance":"ordinary","confidence":"low"}'
+                            )
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20},
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    import slopguard.inference.mistral as m
+
+    orig_sleep = m.time.sleep
+    m.time.sleep = lambda _s: None  # no real waiting in tests
+    try:
+        prov = MistralProvider(api_key="k", client=client)
+        res = prov.assess(
+            sender=None,
+            subject=None,
+            text="hi",
+            urls=[],
+            attachment_names=[],
+            auth_summary=None,
+            known_contact=None,
+            profile_context=None,
+        )
+    finally:
+        m.time.sleep = orig_sleep
+    assert calls["n"] == 3
+    assert not res.abstained
+    assert res.input_tokens == 10 and res.output_tokens == 20

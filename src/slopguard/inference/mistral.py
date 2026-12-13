@@ -119,7 +119,17 @@ class MistralProvider(InferenceProvider):
         t0 = time.perf_counter()
         try:
             client = self._get_client(timeout_s)
-            resp = client.post(API_URL, json=body, headers=headers)
+            # Retry with exponential backoff on rate limiting (429) and transient 5xx.
+            resp: httpx.Response | None = None
+            for attempt in range(4):
+                resp = client.post(API_URL, json=body, headers=headers)
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    if attempt == 3:
+                        break
+                    time.sleep(min(5.0 * (2**attempt), 30.0))
+                    continue
+                break
+            assert resp is not None
             resp.raise_for_status()
             data = resp.json()
             content = data["choices"][0]["message"]["content"]

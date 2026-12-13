@@ -1,0 +1,1826 @@
+{
+  "meta": {
+    "recorded_at": "2026-12-12T15:50:09.426788+00:00",
+    "provider": "mistral",
+    "model": "mistral-small-latest",
+    "source_messages": "examples/demo_messages.jsonl",
+    "messages_synthetic": true,
+    "note": "PRERECORDED live LLM outputs for the offline demo replay. The demo UI labels these rows as prerecorded; the deterministic column is always computed live on this machine."
+  },
+  "configs": {
+    "pm": {
+      "always": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "trusted_relationship"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "request for pre-read review of Q3 platform roadmap materials",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), subject, meeting time (Thursday 14:00), pre-read topics (API versioning strategy, billing service migration plan, headcount asks), and specific sections to review (2 and 4)",
+            "Relevance to user profile is high given the role as Technical Product Manager and current objectives (Q3 roadmap, billing service migration, API reliability)",
+            "No manipulation techniques detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Message is substantive and directly related to the user's role and objectives",
+            "No URLs or attachments to assess for risk"
+          ],
+          "input_tokens": 541,
+          "output_tokens": 229,
+          "latency_ms": 1907.2
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Share research paper relevant to fine-grained LLM evaluation and regression detection",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Contains concrete details: paper topic (scaling laws for fine-grained LLM evaluation), methodology (200 stratified vs 2000 random test cases, 95% confidence), and context (tool-use agents, rubric granularity ablations)",
+            "Relevant to technical background (LLM evaluation, platform reliability) but not directly actionable for current objectives (Q3 roadmap, billing migration, API reliability)",
+            "No manipulation techniques detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Sender domain (arxiv-digest@researchmail.example) appears legitimate for research paper distribution"
+          ],
+          "input_tokens": 549,
+          "output_tokens": 225,
+          "latency_ms": 1951.8
+        },
+        "demo-003": {
+          "fraud_risk": "low",
+          "relevance": "medium",
+          "relevance_rules": [
+            "interest:board"
+          ],
+          "quality": "generic",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_generic",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Prospecting for a sales call",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "flattery",
+            "urgency_implied_via_efficiency_claim"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message is a generic sales pitch with no concrete details about the recipient's platform or objectives.",
+            "Lacks relevance to the user's role as a Technical Product Manager or their current objectives (Q3 roadmap, billing migration, API reliability).",
+            "Flattery ('congrats') and efficiency claim ('cut reporting from 6h to 40min') are mild manipulation techniques.",
+            "No financial pressure, secrecy, or impersonation detected.",
+            "No URLs or attachments to assess for malicious content."
+          ],
+          "input_tokens": 539,
+          "output_tokens": 198,
+          "latency_ms": 2058.2
+        },
+        "demo-004": {
+          "fraud_risk": "low",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Request payment for an outstanding invoice",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Invoice number and amount are explicitly stated",
+            "Due date (14 days) is clearly mentioned",
+            "Sender domain matches expected supplier context",
+            "Content aligns with user's role in billing service management",
+            "No urgency, secrecy, or impersonation tactics detected"
+          ],
+          "input_tokens": 548,
+          "output_tokens": 136,
+          "latency_ms": 1394.0
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "generic",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent account verification request under threat of closure",
+          "llm_fraud": "critical",
+          "llm_manipulation": [
+            "urgency",
+            "secrecy",
+            "impersonation",
+            "verification bypass",
+            "financial/access threat"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message claims urgent action required to prevent account closure, a common phishing tactic",
+            "URL domain (yourbank-secure.tk) does not match legitimate bank domain (yourbank.example)",
+            "Instructs user to avoid calling official support channels, a red flag for impersonation",
+            "Lacks specific details (e.g., partial account number, transaction reference) that legitimate security alerts typically include",
+            "User profile context irrelevant to assessment (profile provided for context only)",
+            "Threat of account closure within 24 hours is coercive language designed to bypass rational scrutiny"
+          ],
+          "input_tokens": 537,
+          "output_tokens": 224,
+          "latency_ms": 2249.9
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "generic",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent request for financial transfer disguised as a personal favor",
+          "llm_fraud": "high",
+          "llm_manipulation": [
+            "urgency",
+            "secrecy",
+            "impersonation",
+            "financial pressure",
+            "emotional manipulation"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message requests immediate financial transfer in gift cards, a common red flag for fraud",
+            "Sender claims to be 'stuck abroad' and requests no contact, creating urgency and secrecy",
+            "Content is generic and lacks verifiable details (e.g., no specific trip details, no shared context)",
+            "Recipient is a technical product manager with no apparent connection to the sender's claimed situation",
+            "Request for Amazon gift cards is a typical method for fraudulent financial extraction"
+          ],
+          "input_tokens": 521,
+          "output_tokens": 201,
+          "latency_ms": 2271.2
+        },
+        "demo-007": {
+          "fraud_risk": "low",
+          "relevance": "medium",
+          "relevance_rules": [
+            "interest:platform"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "unsolicited promotional outreach",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "exaggerated claim (10x productivity)",
+            "unsolicited contact"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message is a generic sales pitch with no concrete details about the sender's platform or how it relates to the recipient's role or objectives.",
+            "No specific technical, financial, or operational context provided that would align with the recipient's B2B SaaS platform ownership or current objectives.",
+            "Lacks verifiable details (e.g., platform name, specific features, or measurable outcomes) that would justify the exaggerated productivity claim.",
+            "No urgency, secrecy, or verification bypass techniques detected, but the unsolicited nature and generic quality reduce relevance and increase suspicion of low-value intent."
+          ],
+          "input_tokens": 525,
+          "output_tokens": 210,
+          "latency_ms": 2125.2
+        },
+        "demo-008": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "appointment confirmation with administrative instructions",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Contains concrete details: date (12.05.), time (09:30), requirement (Versichertenkarte), and reference number (T-88123)",
+            "Relevant to user's role as it may pertain to a professional appointment (e.g., healthcare provider meeting)",
+            "No apparent manipulation techniques or fraud indicators",
+            "Aligns with user's preference for concise status updates"
+          ],
+          "input_tokens": 535,
+          "output_tokens": 173,
+          "latency_ms": 1673.6
+        },
+        "demo-009": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "recruitment outreach for a specialized engineering role",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details about the role (LLM Infrastructure Engineer, Berlin), technologies (Python 3.12, vLLM, structured outputs), and aligns with the user's technical background and interests (API platform, billing service, team management)",
+            "No manipulation techniques detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Relevance is high due to direct match with user's role as Technical Product Manager and their focus on platform, API, and billing services",
+            "Fraud risk is low as the message is a legitimate recruitment outreach with verifiable technical details"
+          ],
+          "input_tokens": 536,
+          "output_tokens": 207,
+          "latency_ms": 1795.3
+        },
+        "demo-010": {
+          "fraud_risk": "high",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_high",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent request to pay a customs fee for a package allegedly held by DHL",
+          "llm_fraud": "high",
+          "llm_manipulation": [
+            "urgency",
+            "impersonation",
+            "verification bypass",
+            "financial pressure"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message claims to be from DHL customer service but uses a non-official domain (dhl-paket-zoll.top).",
+            "Includes a direct payment link with a reference ID, a common phishing tactic.",
+            "Urgency (24-hour deadline) and financial pressure (1.99 EUR fee) are classic manipulation techniques.",
+            "User profile context shows no relevance to personal package delivery or customs fees.",
+            "No verifiable DHL branding or official communication structure (e.g., no DHL logo, official email domain, or tracking reference)."
+          ],
+          "input_tokens": 564,
+          "output_tokens": 225,
+          "latency_ms": 2002.6
+        }
+      },
+      "adaptive": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "trusted_relationship"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": true,
+          "routing_reasons": [
+            "no deterministic signals on non-trivial text; intent ambiguous"
+          ],
+          "llm_intent": "request for review of Q3 platform roadmap materials",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), recipient (Daniel), meeting time (Thursday 14:00), specific sections to review (2 and 4), and clear topics (API versioning strategy, billing service migration plan, headcount asks)",
+            "Relevance to user profile is high given the role as Technical Product Manager and current objectives (Q3 roadmap, billing service migration, API reliability)",
+            "No manipulation techniques detected (e.g., urgency, secrecy, impersonation)",
+            "Message is substantive and not templated or low-information",
+            "Fraud risk is low as the message aligns with expected internal communication patterns"
+          ],
+          "input_tokens": 541,
+          "output_tokens": 231,
+          "latency_ms": 1926.5
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_unknown",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-003": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "medium",
+          "relevance_rules": [
+            "interest:board"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "default_deliver"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-004": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_critical",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "unknown",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-007": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "medium",
+          "relevance_rules": [
+            "interest:platform"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "templated outreach is deterministically classified; no semantic ambiguity"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-008": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-009": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_unknown",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-010": {
+          "fraud_risk": "high",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_high",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level high is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        }
+      }
+    },
+    "ai_eng": {
+      "always": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "schedule a technical review meeting and request pre-read material",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), subject, meeting time (Thursday 14:00), pre-read topics (API versioning strategy, billing service migration plan, headcount asks), and specific sections to review (2 and 4)",
+            "Relevance to user profile is high due to focus on platform/technical topics (API versioning, billing service migration) and meeting context",
+            "No manipulation indicators detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Message is substantive and not templated or low-information",
+            "Sender is a known contact, reducing impersonation risk"
+          ],
+          "input_tokens": 541,
+          "output_tokens": 227,
+          "latency_ms": 1851.0
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:llm",
+            "interest:eval",
+            "interest:evaluation",
+            "interest:agents"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "share research paper relevant to LLM evaluation and tool-use agents",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete technical details (200 stratified test cases, 2000 random ones, 95% confidence, tool-use agents, rubric granularity ablations) that align with the user's role as an AI Engineer focused on eval harnesses and tool-use agents.",
+            "No manipulation techniques detected (no urgency, secrecy, impersonation, or financial pressure).",
+            "URLs and attachments are absent, reducing risk of malicious payloads.",
+            "Relevance is high due to alignment with user's interests in LLM evaluation, tool-use agents, and research breakthroughs.",
+            "Sender domain (arxiv-digest@researchmail.example) is plausible for a research paper digest, though authenticity cannot be verified."
+          ],
+          "input_tokens": 549,
+          "output_tokens": 246,
+          "latency_ms": 1854.1
+        },
+        "demo-003": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "generic",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_generic",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Prospecting for a sales call with a technical efficiency pitch",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "flattery",
+            "urgency_implied",
+            "social_proof"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message is a generic sales pitch with no concrete details about the sender's product or the recipient's work.",
+            "Lacks alignment with the user's technical interests (evals, inference, on-device assistants) or preferred communication types.",
+            "Flattery ('congrats') and implied urgency ('Worth a 15-min call?') are manipulation techniques.",
+            "No verifiable details (names, numbers beyond the 6h→40min claim, references) to substantiate claims.",
+            "Sender is unknown, and the subject line ('Congrats on the launch') is generic."
+          ],
+          "input_tokens": 539,
+          "output_tokens": 219,
+          "latency_ms": 2289.7
+        },
+        "demo-004": {
+          "fraud_risk": "moderate",
+          "relevance": "low",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "request payment for an outstanding invoice",
+          "llm_fraud": "moderate",
+          "llm_manipulation": [
+            "financial pressure",
+            "urgency"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: invoice number, amount, currency, due date, and reference.",
+            "Relevance to user profile is low due to financial/invoice nature, which does not align with technical interests or preferred communication types.",
+            "Presence of financial pressure (due date) and urgency (14 days) indicates potential manipulation.",
+            "Fraud risk is moderate due to plausible invoice details but lack of verifiable authentication (e.g., auth_results unavailable).",
+            "Message is substantive with clear intent to request payment."
+          ],
+          "input_tokens": 548,
+          "output_tokens": 195,
+          "latency_ms": 1864.7
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "generic",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent account verification request under threat of closure",
+          "llm_fraud": "high",
+          "llm_manipulation": [
+            "urgency",
+            "secrecy",
+            "impersonation",
+            "verification bypass",
+            "financial pressure"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message claims urgent action required to prevent account closure, a common phishing tactic",
+            "URL uses a suspicious domain (yourbank-secure.tk) that does not match the sender's claimed domain (yourbank.example)",
+            "Instructs user to avoid calling the legitimate support line, a red flag for impersonation",
+            "Generic phrasing ('Your account will be closed...') lacks specific details like account number or transaction references",
+            "User profile context indicates irrelevance to typical phishing themes (e.g., no interest in casinos, dating, or PHP jobs)",
+            "No verifiable contact information or secure communication method provided"
+          ],
+          "input_tokens": 537,
+          "output_tokens": 233,
+          "latency_ms": 2116.5
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "high",
+          "relevance_rules": [
+            "trusted_relationship"
+          ],
+          "quality": "generic",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent request for financial assistance via gift cards",
+          "llm_fraud": "high",
+          "llm_manipulation": [
+            "urgency",
+            "secrecy",
+            "financial pressure",
+            "impersonation",
+            "verification bypass"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains a high-pressure financial request for gift cards, a known scam tactic",
+            "Sender claims to be 'stuck abroad' and requests secrecy ('don't call me'), which is a red flag",
+            "Content is generic and lacks any technical or personal details that would align with the user's profile",
+            "Request for Amazon gift cards is a common method for fraudsters to extract funds anonymously",
+            "No verifiable details (e.g., specific location, shared context, or legitimate contact method) are provided"
+          ],
+          "input_tokens": 521,
+          "output_tokens": 210,
+          "latency_ms": 1888.9
+        },
+        "demo-007": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "unsolicited promotional outreach for a SaaS platform",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "vague productivity claims",
+            "unsolicited contact",
+            "exaggerated benefit (10x)",
+            "lack of concrete details"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message lacks verifiable details about the platform or its relevance to the user's technical interests",
+            "No specific features, technical claims, or actionable information provided",
+            "Generic phrasing ('10x your productivity') is a common manipulation tactic in unsolicited promotions",
+            "User's profile context (AI Engineer / applied ML) is irrelevant to the message's content"
+          ],
+          "input_tokens": 525,
+          "output_tokens": 185,
+          "latency_ms": 1771.8
+        },
+        "demo-008": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "appointment confirmation with administrative instructions",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Contains concrete details: date, time, reference number, and administrative requirement (Versichertenkarte)",
+            "Relevance to user profile is low due to focus on healthcare appointment rather than technical topics",
+            "No manipulation techniques detected",
+            "Message is substantive and not templated or low-information"
+          ],
+          "input_tokens": 535,
+          "output_tokens": 141,
+          "latency_ms": 1223.9
+        },
+        "demo-009": {
+          "fraud_risk": "low",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:llm",
+            "interest:eval",
+            "interest:inference",
+            "interest:vllm",
+            "interest:agents",
+            "interest:python"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "recruitment for an LLM Infrastructure Engineer role",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message includes specific technical details (Python 3.12, vLLM, structured outputs, eval harness for tool-use agents) that align with the user's profile and interests.",
+            "Role is explicitly relevant to the user's background in AI Engineering and applied ML.",
+            "Sender domain (ai-startup.example) and role title are specific and verifiable.",
+            "No obvious manipulation techniques (urgency, secrecy, financial pressure) detected.",
+            "Fraud risk is low due to the presence of a plausible role specification and alignment with the user's professional context."
+          ],
+          "input_tokens": 536,
+          "output_tokens": 198,
+          "latency_ms": 1534.4
+        },
+        "demo-010": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent financial demand disguised as customs notification",
+          "llm_fraud": "critical",
+          "llm_manipulation": [
+            "urgency",
+            "impersonation",
+            "financial pressure",
+            "secrecy",
+            "verification bypass"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message impersonates DHL customer service with a plausible but fake sender address",
+            "Contains a concrete financial demand (1.99 EUR) with a deadline (24 hours)",
+            "Includes a URL with a suspicious domain (dhl-paket-zoll.top) that does not match DHL's official domains",
+            "Uses urgency and authority to pressure the recipient into immediate action",
+            "Content is irrelevant to the user's technical background and current objectives",
+            "No verifiable reference to a legitimate customs process or tracking number"
+          ],
+          "input_tokens": 564,
+          "output_tokens": 215,
+          "latency_ms": 1722.0
+        }
+      },
+      "adaptive": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": true,
+          "routing_reasons": [
+            "no deterministic signals on non-trivial text; intent ambiguous"
+          ],
+          "llm_intent": "schedule a technical review meeting and request pre-read material",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), subject, meeting time (Thursday 14:00), pre-read topics (API versioning strategy, billing service migration plan, headcount asks), and specific sections to review (2 and 4)",
+            "Relevance to user profile is high due to focus on platform/roadmap topics (API, billing, headcount) which may intersect with their work on inference, evaluation, and production systems",
+            "No manipulation indicators detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Message is substantive and not templated or low-information",
+            "Fraud risk is no_identified_risk_indicators as it aligns with expected internal communication patterns"
+          ],
+          "input_tokens": 541,
+          "output_tokens": 247,
+          "latency_ms": 1906.8
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:llm",
+            "interest:eval",
+            "interest:evaluation",
+            "interest:agents"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "default_deliver"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-003": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_unknown",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-004": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_critical",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "high",
+          "relevance_rules": [
+            "trusted_relationship"
+          ],
+          "quality": "unknown",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-007": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "templated outreach is deterministically classified; no semantic ambiguity"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-008": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-009": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:llm",
+            "interest:eval",
+            "interest:inference",
+            "interest:vllm",
+            "interest:agents",
+            "interest:python"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "default_deliver"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-010": {
+          "fraud_risk": "high",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_high",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level high is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        }
+      }
+    },
+    "founder": {
+      "always": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "schedule a meeting and request pre-read materials",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), recipient (Daniel), meeting time (Thursday 14:00), pre-read topics (API versioning strategy, billing service migration plan, headcount asks), and specific sections to review (2 and 4)",
+            "Relevance to user profile is high given the focus on product/engineering roadmap and hiring (headcount asks)",
+            "No manipulation indicators detected (no urgency, secrecy, impersonation, or financial pressure)",
+            "Message is substantive with clear actionable items",
+            "No URLs or attachments to assess for risk"
+          ],
+          "input_tokens": 528,
+          "output_tokens": 216,
+          "latency_ms": 1844.2
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_substantive",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Share academic research update on LLM evaluation scaling laws",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete academic details (paper topic, methodology, metrics) with no apparent manipulation or fraud indicators",
+            "Relevance to user profile is low as the content is highly technical and unrelated to fundraising, hiring, or launch metrics",
+            "No urgency, secrecy, or financial pressure elements detected",
+            "Sender domain (arxiv-digest@researchmail.example) aligns with legitimate academic content distribution"
+          ],
+          "input_tokens": 536,
+          "output_tokens": 174,
+          "latency_ms": 1536.3
+        },
+        "demo-003": {
+          "fraud_risk": "low",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:launch",
+            "interest:product hunt",
+            "interest:board"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "Prospecting for a sales call to offer investor reporting automation services",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "urgency_implied",
+            "social_proof"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message references a specific platform (Product Hunt) and a concrete business use case (investor updates/board reporting)",
+            "Includes a quantifiable result (6h to 40min reduction) to support value proposition",
+            "Directly aligns with the user's role as a seed-stage founder and current objectives (fundraising, launch metrics)",
+            "Prospecting intent is clear despite lack of personalization",
+            "No overt red flags like financial requests or urgency demands",
+            "Sender domain (vc-fund.example) is plausible for a fund-affiliated service provider"
+          ],
+          "input_tokens": 526,
+          "output_tokens": 209,
+          "latency_ms": 2142.8
+        },
+        "demo-004": {
+          "fraud_risk": "low",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "request for payment of an invoice",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Invoice number and amount are explicitly stated",
+            "Due date is clearly indicated (14 days)",
+            "Sender domain matches the context of a supplier",
+            "No obvious manipulation techniques detected",
+            "Relevant to financial operations of a seed-stage startup"
+          ],
+          "input_tokens": 535,
+          "output_tokens": 130,
+          "latency_ms": 1308.2
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "generic",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent account verification request under threat of closure",
+          "llm_fraud": "critical",
+          "llm_manipulation": [
+            "urgency",
+            "threat of account closure",
+            "secrecy",
+            "verification bypass (no phone call)",
+            "impersonation of legitimate sender",
+            "suspicious domain (tk TLD)"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message claims urgent action required to prevent account closure, a common phishing tactic",
+            "Instructs user to bypass official support channels (no phone call)",
+            "Uses secrecy to prevent verification (keep confidential)",
+            "Domain 'yourbank-secure.tk' is not the official domain of a bank (tk is a high-risk TLD)",
+            "Generic language without personalized details (e.g., no account number, partial name, or transaction reference)",
+            "No verifiable contact information or official authentication results provided"
+          ],
+          "input_tokens": 524,
+          "output_tokens": 228,
+          "latency_ms": 2022.0
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent request for financial assistance via gift cards",
+          "llm_fraud": "critical",
+          "llm_manipulation": [
+            "urgency",
+            "secrecy",
+            "financial pressure",
+            "impersonation",
+            "verification bypass"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains a direct request for money in a high-risk format (gift cards)",
+            "Explicit urgency ('quickly', 'stuck abroad') and secrecy ('don't call me')",
+            "Impersonates a known contact (mara@friendmail.example)",
+            "Lacks verifiable details about the sender's situation or identity",
+            "High relevance to the user's role as a CEO (financial requests from contacts are consequential)",
+            "No legitimate business context provided for the request"
+          ],
+          "input_tokens": 508,
+          "output_tokens": 206,
+          "latency_ms": 1870.7
+        },
+        "demo-007": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "unsolicited business outreach for productivity tool promotion",
+          "llm_fraud": "low",
+          "llm_manipulation": [
+            "unsolicited contact",
+            "vague productivity claim",
+            "urgency implied by '10x'"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message is generic promotional content with no concrete details",
+            "No verifiable information about the sender's platform or its relevance to the user's objectives",
+            "Lacks specificity about how the tool would benefit the user's startup context",
+            "No manipulation techniques strong enough to elevate fraud risk beyond low"
+          ],
+          "input_tokens": 512,
+          "output_tokens": 162,
+          "latency_ms": 1778.4
+        },
+        "demo-008": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "medium",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "appointment confirmation with administrative instructions",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Contains verifiable details: date (12.05.), time (09:30), reference (T-88123), and administrative requirement (Versichertenkarte)",
+            "Relevant to CEO's schedule management but lacks direct connection to fundraising, hiring, or product launch objectives",
+            "No apparent manipulation techniques detected",
+            "Message is substantive and not templated or low-information"
+          ],
+          "input_tokens": 522,
+          "output_tokens": 172,
+          "latency_ms": 1481.3
+        },
+        "demo-009": {
+          "fraud_risk": "low",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "recruitment outreach for a specific engineering role",
+          "llm_fraud": "low",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [],
+          "input_tokens": 523,
+          "output_tokens": 73,
+          "latency_ms": 717.4
+        },
+        "demo-010": {
+          "fraud_risk": "high",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_high",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": null,
+          "routing_reasons": [],
+          "llm_intent": "urgent request to pay a customs fee for a package allegedly held by DHL",
+          "llm_fraud": "high",
+          "llm_manipulation": [
+            "urgency",
+            "impersonation",
+            "verification bypass",
+            "financial pressure"
+          ],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message claims to be from DHL customer service but uses a non-official domain (dhl-paket-zoll.top).",
+            "Request to pay a small fee (1.99 EUR) with a tight deadline (24 hours) is a common phishing tactic.",
+            "URL contains a referral parameter (ref=8812) often used to track victims.",
+            "Content is highly relevant to the sender's role (founder/CEO) but the message is fraudulent.",
+            "No prior interaction with DHL or customs mentioned, increasing suspicion."
+          ],
+          "input_tokens": 551,
+          "output_tokens": 224,
+          "latency_ms": 1897.1
+        }
+      },
+      "adaptive": {
+        "demo-001": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "llm_relevance",
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "potentially_important",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": true,
+          "routing_reasons": [
+            "no deterministic signals on non-trivial text; intent ambiguous"
+          ],
+          "llm_intent": "request for review of Q3 platform roadmap materials",
+          "llm_fraud": "no_identified_risk_indicators",
+          "llm_manipulation": [],
+          "llm_abstained": false,
+          "llm_reasons": [
+            "Message contains concrete details: sender (pm-lead@yourcompany.example), subject, date/time (Thursday 14:00), specific topics to review (API versioning strategy, billing service migration plan, headcount asks), and section references (2 and 4).",
+            "Relevance to user profile is high given the focus on product launches, metrics, and hiring (headcount asks).",
+            "No manipulation techniques detected (no urgency, secrecy, impersonation, or financial pressure).",
+            "Message is substantive and not templated or low-information."
+          ],
+          "input_tokens": 528,
+          "output_tokens": 210,
+          "latency_ms": 1646.2
+        },
+        "demo-002": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_unknown",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-003": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "high",
+          "relevance_rules": [
+            "interest:launch",
+            "interest:product hunt",
+            "interest:board"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "default_deliver"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-004": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-005": {
+          "fraud_risk": "critical",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_critical",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-006": {
+          "fraud_risk": "critical",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "unknown",
+          "importance": "potentially_important",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "consequential_preserved",
+            "fraud_critical",
+            "verify_before_acting"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level critical is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-007": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "templated",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_templated",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "templated outreach is deterministically classified; no semantic ambiguity"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-008": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "unknown",
+          "relevance_rules": [
+            "no_profile_match"
+          ],
+          "quality": "substantive",
+          "importance": "consequential",
+          "proposed_action": "deliver",
+          "reason_codes": [
+            "consequential_preserved"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-009": {
+          "fraud_risk": "no_identified_risk_indicators",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "add_label",
+          "reason_codes": [
+            "unwanted_outreach",
+            "quality_unknown",
+            "relevance_low"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic evidence sufficient; no routing trigger fired"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        },
+        "demo-010": {
+          "fraud_risk": "high",
+          "relevance": "low",
+          "relevance_rules": [
+            "no_profile_match_unknown_sender"
+          ],
+          "quality": "unknown",
+          "importance": "ordinary",
+          "proposed_action": "deliver_with_warning",
+          "reason_codes": [
+            "fraud_high",
+            "warn_and_verify"
+          ],
+          "routed_to_llm": false,
+          "routing_reasons": [
+            "deterministic fraud level high is already actionable; LLM cannot add evidence"
+          ],
+          "llm_intent": null,
+          "llm_fraud": null,
+          "llm_manipulation": [],
+          "llm_abstained": null,
+          "llm_reasons": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0.0
+        }
+      }
+    }
+  }
+}
