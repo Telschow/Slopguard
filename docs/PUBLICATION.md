@@ -19,8 +19,8 @@ uvx git-filter-repo --force \
   --path docs/archive --path docs/agents \
   --path docs/AUDIT.md --path docs/EVAL_AUDIT.md \
   --path docs/PHASE3-5_DELIVERY.md --path docs/VALUE_VALIDATION_DELIVERY.md \
-  --replace-text <(printf '==>\n/Users/<user>==>/Users/<user>\n')
-# verify: git rev-list --objects --all | wc -l ; git grep -c '/Users/<user>' $(git rev-list --all)  # must be 0
+  --replace-text <(printf '$HOME/<project>/==>\n$HOME==>/home/<user>\n')  # scrub local paths
+# verify: git rev-list --objects --all | wc -l ; git grep -c -E '/Users/[a-z]|/home/[a-z]' $(git rev-list --all)  # must be 0
 # verify: docs/archive absent from every reachable commit; run the acceptance gate on this candidate
 ```
 
