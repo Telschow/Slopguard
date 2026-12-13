@@ -1,0 +1,8 @@
+{
+  "name": "slopguard-e2e-deps",
+  "private": true,
+  "description": "Pinned browser-test-only dependencies. NOT shipped with the application.",
+  "dependencies": {
+    "axe-core": "4.11.0"
+  }
+}

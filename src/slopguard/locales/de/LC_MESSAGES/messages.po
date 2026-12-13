@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 10:31+0100\n"
+"POT-Creation-Date: 2026-12-13 14:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -412,23 +412,23 @@ msgstr "Inferenz-Latenz (Ø)"
 msgid "No feedback yet. Rate messages on their detail page to populate these metrics."
 msgstr "Noch kein Feedback. Bewerten Sie Nachrichten auf ihrer Detailseite, um diese Metriken zu füllen."
 
-#: src/slopguard/templates/login.html:2 src/slopguard/templates/login.html:4 src/slopguard/templates/login.html:10
+#: src/slopguard/templates/login.html:2 src/slopguard/templates/login.html:7 src/slopguard/templates/login.html:13
 msgid "Sign in"
 msgstr "Anmelden"
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid "SlopGuard is a local, authenticated app. Enter the API token to continue. Get it with"
 msgstr "SlopGuard ist eine lokale, authentifizierte App. Geben Sie das API-Token ein, um fortzufahren. Sie erhalten es mit"
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid "(or set"
 msgstr "(oder setzen Sie"
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid ")."
 msgstr ")."
 
-#: src/slopguard/templates/login.html:8 src/slopguard/templates/login.html:9
+#: src/slopguard/templates/login.html:11 src/slopguard/templates/login.html:12
 msgid "API token"
 msgstr "API-Token"
 
@@ -900,6 +900,10 @@ msgstr "Tage"
 #: src/slopguard/templates/settings.html:71
 msgid "Local database"
 msgstr "Lokale Datenbank"
+
+#: src/slopguard/templates/settings.html:71
+msgid "filename only — the server never exposes the full path"
+msgstr "nur Dateiname — der Server gibt niemals den vollständigen Pfad aus"
 
 #: src/slopguard/templates/settings.html:73
 msgid ""

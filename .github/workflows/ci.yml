@@ -1,0 +1,53 @@
+# SlopGuard CI — no private credentials or paid inference access required.
+# LLM-dependent tests skip automatically when MISTRAL_API_KEY is unset.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dev dependencies
+        run: uv sync --extra dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy src
+      - name: Tests (unit, integration, security, i18n coverage)
+        run: uv run pytest -q --ignore=tests/e2e
+      - name: Benchmark integrity (frozen datasets, independent metric verifier)
+        run: uv run python scripts/verify_metrics.py
+      - name: Secret and local-path scan of tracked tree
+        run: |
+          if grep -rInE "/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+/" \
+              --include="*.py" --include="*.md" --include="*.html" --include="*.json" \
+              --include="*.yaml" --include="*.toml" --include="*.sh" --include="*.cfg" \
+              src tests scripts configs docs benchmarks examples .github *.md 2>/dev/null \
+              | grep -v "^docs/archive/"; then
+            echo "absolute local paths found in tracked files" >&2; exit 1
+          fi
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dev dependencies
+        run: uv sync --extra dev
+      - name: Install Playwright chromium
+        run: uv run playwright install --with-deps chromium
+      - name: Install pinned axe-core
+        run: sh scripts/e2e_deps.sh
+      - name: Browser e2e + accessibility
+        run: uv run pytest -q tests/e2e

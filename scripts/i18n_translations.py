@@ -499,6 +499,7 @@ DE.update(
         "Low personal relevance": "Geringe persönliche Relevanz",
         "kill": "Killswitch",
         "Sort": "Sortierung",
+        "filename only — the server never exposes the full path": "nur Dateiname — der Server gibt niemals den vollständigen Pfad aus",
         "ON": "AN",
         "Invalid token.": "Ungültiges Token.",
     }
@@ -568,6 +569,7 @@ ES.update(
         "Low personal relevance": "Baja relevancia personal",
         "kill": "corte",
         "Sort": "Orden",
+        "filename only — the server never exposes the full path": "solo el nombre del archivo: el servidor nunca expone la ruta completa",
         "ON": "ACTIVADO",
         "Invalid token.": "Token no válido.",
     }

@@ -14,3 +14,4 @@ build/
 slopguard.db
 benchmarks/reports/
 !benchmarks/reports/.gitkeep
+node_modules/

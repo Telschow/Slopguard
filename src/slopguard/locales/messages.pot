@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 10:31+0100\n"
+"POT-Creation-Date: 2026-12-13 14:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -421,26 +421,26 @@ msgid ""
 "metrics."
 msgstr ""
 
-#: src/slopguard/templates/login.html:2 src/slopguard/templates/login.html:4
-#: src/slopguard/templates/login.html:10
+#: src/slopguard/templates/login.html:2 src/slopguard/templates/login.html:7
+#: src/slopguard/templates/login.html:13
 msgid "Sign in"
 msgstr ""
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid ""
 "SlopGuard is a local, authenticated app. Enter the API token to continue."
 " Get it with"
 msgstr ""
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid "(or set"
 msgstr ""
 
-#: src/slopguard/templates/login.html:5
+#: src/slopguard/templates/login.html:8
 msgid ")."
 msgstr ""
 
-#: src/slopguard/templates/login.html:8 src/slopguard/templates/login.html:9
+#: src/slopguard/templates/login.html:11 src/slopguard/templates/login.html:12
 msgid "API token"
 msgstr ""
 
@@ -932,6 +932,10 @@ msgstr ""
 
 #: src/slopguard/templates/settings.html:71
 msgid "Local database"
+msgstr ""
+
+#: src/slopguard/templates/settings.html:71
+msgid "filename only — the server never exposes the full path"
 msgstr ""
 
 #: src/slopguard/templates/settings.html:73

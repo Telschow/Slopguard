@@ -112,8 +112,8 @@ detections vs deterministic, recall 1.0 vs 0.5625) — but at warn-level false p
 at least as good with zero cost. Important-message suppression is **0 in all configs**.
 All datasets are synthetic with synthetic annotations; these numbers do not estimate
 real-world performance. Full reports: `benchmarks/*/reports/latest.{json,md}`,
-[docs/EVALUATION.md](docs/EVALUATION.md), historical runs incl. failed ones preserved in
-`docs/archive/`.
+[docs/EVALUATION.md](docs/EVALUATION.md), historical runs incl. failed ones preserved in the development repo under `docs/archive/`
+(excluded from the public release candidate).
 
 ## Privacy and security model
 
@@ -162,4 +162,4 @@ private and unpublished.
 Short version — see [docs/ROADMAP.md](docs/ROADMAP.md): human-validated evaluation set, local
 embeddings to cut LLM calls, controlled read-only Gmail pilot, then write-capable actions only
 after FPR ≤ 0.10 and stability ≥ 0.85 on a larger human-validated set (current go/no-go criteria,
-three currently unmet — see `docs/archive/VALUE_VALIDATION_DELIVERY.md`).
+three currently unmet — see [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)).

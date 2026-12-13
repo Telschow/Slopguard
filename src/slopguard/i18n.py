@@ -40,16 +40,25 @@ def current_lang() -> str:
 
 
 def _compile_if_stale(lang: str) -> None:
+    """Compile .po -> .mo only when Babel (a dev-only dependency) is available.
+
+    Runtime uses stdlib gettext only: the compiled .mo catalogs are committed, so a
+    normal install never needs Babel. If a .po is newer and Babel is absent, fall back
+    to the committed .mo rather than failing.
+    """
     po = LOCALES_DIR / lang / "LC_MESSAGES" / "messages.po"
     mo = LOCALES_DIR / lang / "LC_MESSAGES" / "messages.mo"
-    if po.exists() and (not mo.exists() or po.stat().st_mtime > mo.stat().st_mtime):
+    if not (po.exists() and (not mo.exists() or po.stat().st_mtime > mo.stat().st_mtime)):
+        return
+    try:
         from babel.messages.mofile import write_mo
         from babel.messages.pofile import read_po
-
-        with po.open("rb") as f:
-            catalog = read_po(f)
-        with mo.open("wb") as f:
-            write_mo(f, catalog)
+    except ImportError:
+        return  # runtime path: committed .mo is used as-is
+    with po.open("rb") as f:
+        catalog = read_po(f)
+    with mo.open("wb") as f:
+        write_mo(f, catalog)
 
 
 def get_translations(lang: str) -> gettext.NullTranslations:

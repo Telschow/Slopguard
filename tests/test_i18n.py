@@ -118,3 +118,13 @@ def test_ui_prefs_rejects_missing_csrf(settings) -> None:
     assert r.status_code == 403
     r = client.post("/ui/prefs", data={"lang": "de", "theme": "dark", "csrf": "forged.value"})
     assert r.status_code == 403
+
+
+def test_ui_never_exposes_absolute_db_path(settings, tmp_path) -> None:
+    """The settings page must show the DB filename only, never the absolute path."""
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
+    r = client.get("/settings")
+    assert r.status_code == 200
+    assert str(settings.db_path) not in r.text
+    assert str(tmp_path) not in r.text
+    assert settings.db_path.name in r.text

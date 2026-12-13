@@ -61,14 +61,24 @@ Every finding is classified:
 - **Publication:** repo stays private; no push, no visibility change without explicit approval.
 - **Live Gmail pilot:** requires explicit authorization; onboarding/disconnect flow in `docs/PILOT.md`.
 
-## Git history audit
+## Git history audit (comprehensive, 2026-12-13)
 
-- History contains only project files; the absolute-path metadata scrubbed above remains in old
-  commits. A history rewrite is **not** recommended (destructive, and the paths are not secrets);
-  if the owner wants a pristine public history, do it once with `git filter-repo` on a fresh public
-  clone after approval, preserving the private repo as-is.
-- No secrets, tokens, personal messages or SQLite databases were ever committed (scanned tree +
-  `git log --all --diff-filter=A --name-only` spot check).
+- Scanned **every reachable commit (23) and every unique object (468 blobs)** via
+  `git rev-list --objects --all` + `git cat-file`: patterns for API keys/tokens/private keys,
+  absolute home paths (`/Users/…`, `/home/…`), SQLite file magic.
+- Result: **zero real secrets** (the only pattern hit is the dummy `api_key="test-key"` in
+  `tests/test_inference.py`), **zero SQLite DBs**, **zero personal messages**. Absolute paths
+  exist only in historical `benchmarks/eval/reports/*.json` metadata and in pre-fix commits of
+  `docs/RELEASE_AUDIT.md` (fixed at HEAD).
+- Resolution: the original repository is preserved in full (plus a `git bundle` backup).
+  A **sanitized public candidate** is built on a mirror clone with `git filter-repo`
+  (`--invert-paths` for `docs/archive`, `docs/agents`, and the pre-move report paths;
+  `--replace-text` scrubbing the absolute paths). The candidate's reachable history then contains
+  no internal artifacts and no local paths; engineering commits and messages are preserved.
+  Process and verification commands: `docs/PUBLICATION.md`. The original history is never rewritten.
+- `docs/archive/` remains **tracked in the development repository** (by design — historical reports
+  incl. negative results are preserved) and is excluded from the public candidate's history, not
+  merely from a Markdown inventory.
 
 ## Public-release file inventory (proposed)
 
@@ -91,7 +101,7 @@ NOT included: docs/archive/, .venv/, caches, *.db, .env, any local paths
 
 ## Verification performed for this audit
 
-- `uv run pytest` → 140 passed (125 + 15 browser e2e) · `ruff check` clean · `ruff format --check` clean · `mypy src` clean
+- `uv run pytest` → 141 passed (126 + 15 browser e2e) · `ruff check` clean · `ruff format --check` clean · `mypy src` clean
 - `uv run python scripts/verify_metrics.py` → OK (both frozen report sets)
 - Frozen dataset hashes: `benchmarks/big/test.jsonl` sha256 `e83764cf…4859c5`,
   `benchmarks/challenge/challenge.jsonl` `e9677c6c…2133b9` — unchanged

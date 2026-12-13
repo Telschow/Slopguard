@@ -1,6 +1,6 @@
 [project]
 name = "slopguard"
-version = "0.2.0"
+version = "0.3.0a1"
 description = "Privacy-first, AI-assisted personal communication firewall (local-first MVP)"
 readme = "README.md"
 requires-python = ">=3.12"

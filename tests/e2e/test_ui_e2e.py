@@ -23,7 +23,12 @@ pytest.importorskip("playwright")
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 TOKEN = "e2e-token"
-AXE_JS = os.environ.get("AXE_CORE_JS", "/tmp/axe/node_modules/axe-core/axe.min.js")
+_AXE_CANDIDATES = [
+    os.environ.get("AXE_CORE_JS", ""),
+    str(ROOT / "tests" / "e2e" / "node_modules" / "axe-core" / "axe.min.js"),  # pinned, via scripts/e2e_deps.sh
+    "/tmp/axe/node_modules/axe-core/axe.min.js",
+]
+AXE_JS = next((c for c in _AXE_CANDIDATES if c and os.path.exists(c)), "")
 
 
 def _chrome_available() -> bool:
@@ -35,7 +40,11 @@ def _chrome_available() -> bool:
         return True
     from shutil import which
 
-    return which("google-chrome") is not None or which("chromium") is not None
+    if which("google-chrome") or which("chromium"):
+        return True
+    # Playwright's bundled chromium (CI: uv run playwright install chromium)
+    cache = os.path.expanduser("~/.cache/ms-playwright")
+    return os.path.isdir(cache) and any(n.startswith("chromium-") for n in os.listdir(cache))
 
 
 pytestmark = pytest.mark.skipif(not _chrome_available(), reason="no Chrome/Chromium available")
@@ -93,8 +102,12 @@ def server(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def browser():
+    """System Chrome when available, else Playwright's bundled Chromium (CI)."""
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
+        try:
+            b = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
+        except Exception:
+            b = p.chromium.launch(args=["--no-sandbox"])
         yield b
         b.close()
 
@@ -238,8 +251,11 @@ def test_keyboard_navigation(browser, server) -> None:
 
 
 def test_axe_accessibility(browser, server) -> None:
-    if not os.path.exists(AXE_JS):
-        pytest.skip(f"axe-core not found at {AXE_JS} (set AXE_CORE_JS)")
+    if not AXE_JS:
+        pytest.skip(
+            "axe-core not installed: run `sh scripts/e2e_deps.sh` (pinned tests/e2e/package.json) "
+            "or set AXE_CORE_JS — browser a11y check skipped"
+        )
     ctx, pg = _page(browser, server)
     for path in ("/", "/messages", "/analyze", "/demo", "/evaluation", "/insights", "/settings", "/login"):
         pg.goto(server + path)

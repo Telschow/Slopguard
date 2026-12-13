@@ -690,7 +690,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 f"{i18n._(labels.MODE_LABELS.get(prefs.protection_mode.value, prefs.protection_mode.value))}"
                 f" · {i18n._(labels.KILL)} {i18n._(labels.ON) if prefs.automation_kill_switch else i18n._(labels.OFF)}"
             ),
-            "db_path": str(settings.db_path),
+            "db_path": settings.db_path.name,  # UI shows the filename only; never the absolute path
             "active": ctx.pop("active", ""),
             "hide_nav": ctx.pop("hide_nav", False),
             "profiles": BUILTIN_PROFILES,

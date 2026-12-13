@@ -68,7 +68,7 @@
   <h2 style="margin-top:0">{{ _('Data & retention') }}</h2>
   <dl class="kv">
     <dt>{{ _('Retention') }}</dt><dd>{{ prefs.retention_days if prefs.retention_days is not none else _('default') }} {{ _('days') }}</dd>
-    <dt>{{ _('Local database') }}</dt><dd><code>{{ db_path }}</code></dd>
+    <dt>{{ _('Local database') }}</dt><dd><code>{{ db_path }}</code> <span class="muted small">({{ _("filename only — the server never exposes the full path") }})</span></dd>
   </dl>
   <p class="small muted">{{ _('Raw message bodies are stored only when body storage is enabled; audit logs never contain bodies. Delete everything with') }} <code>slopguard wipe --yes</code>.</p>
 </div>
