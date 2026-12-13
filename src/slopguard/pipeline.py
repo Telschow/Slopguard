@@ -91,24 +91,27 @@ class Pipeline:
         else:
             llm_skip_reason = ""
         routing: dict | None = None
+        focus_dimensions: list[str] = []
         if llm_allowed and routing_mode == "never":
             llm_allowed = False
             llm_skip_reason = "routing mode is 'never'"
         if llm_allowed and routing_mode == "adaptive":
             from .router import route as _route
 
+            outreach = any(sig.signal_id in ("quality.template_markers", "quality.low_information") for sig in signals)
             det_prelim = aggregate(
                 envelope,
                 signals,
                 self.prefs,
                 relevance=(
-                    assess_relevance_profile(envelope, self.profile)
+                    assess_relevance_profile(envelope, self.profile, outreach=outreach)
                     if self.profile is not None
                     else assess_relevance(envelope, self.prefs)
                 ),
             )
             routing_decision = _route(envelope, signals, det_prelim)
             routing = routing_decision.model_dump(mode="json")
+            focus_dimensions = routing_decision.dimensions
             if not routing_decision.route_to_llm:
                 llm_allowed = False
                 llm_skip_reason = "router: " + "; ".join(routing_decision.reasons)
@@ -128,6 +131,7 @@ class Pipeline:
                     auth_summary=auth_summary,
                     known_contact=envelope.known_contact,
                     profile_context=self.profile_context,
+                    focus_dimensions=focus_dimensions,
                     max_tokens=self.inference_max_tokens,
                     timeout_s=self.inference_timeout_s,
                 )
@@ -145,12 +149,36 @@ class Pipeline:
                 f"latency_ms={llm_result.latency_ms:.0f} in_tok={llm_result.input_tokens} "
                 f"out_tok={llm_result.output_tokens}",
             )
+        from .relevance import is_generic_outreach as _igo
+
+        outreach_final = _igo(signals)
         relevance = (
-            assess_relevance_profile(envelope, self.profile)
+            assess_relevance_profile(envelope, self.profile, outreach=outreach_final)
             if self.profile is not None
             else assess_relevance(envelope, self.prefs)
         )
         assessment = aggregate(envelope, signals, self.prefs, relevance=relevance, llm=llm_result)
+        # explicit transmission record: did message content leave this machine?
+        if llm_result is not None and not llm_result.abstained:
+            assessment.cloud_transmission = {
+                "status": "sent",
+                "provider": llm_result.provider,
+                "model": llm_result.model,
+                "redaction": getattr(settings_routing, "llm_redaction", "none") if settings_routing else "none",
+                "channel": envelope.channel.value,
+            }
+        elif envelope.channel.value == "email" and not self.allow_cloud_real_content:
+            assessment.cloud_transmission = {
+                "status": "blocked_by_policy",
+                "channel": envelope.channel.value,
+                "reason": "real account content is never sent to a cloud model unless explicitly enabled",
+            }
+        else:
+            assessment.cloud_transmission = {
+                "status": "not_sent",
+                "channel": envelope.channel.value,
+                "reason": llm_skip_reason or "no inference performed",
+            }
         if routing is not None:
             assessment.llm_routing = routing
         elif llm_skip_reason:

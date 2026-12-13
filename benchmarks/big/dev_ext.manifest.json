@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "split": "dev_ext",
+  "file": "dev_ext.jsonl",
+  "sha256": "af836ef8226b7cdbf66b6f6e129b805084a71aeb7a8e8815a07a879a4eaa1de4",
+  "count": 38,
+  "seed": 20261213,
+  "note": "SYNTHETIC dev-only extension with new examples of the failure categories found in the Phase-3 eval (BEC authority, payment-detail change, DE/ES legal-financial, internal work comms, recruiting outreach). Frozen test split untouched. No human validation claimed."
+}

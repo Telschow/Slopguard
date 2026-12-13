@@ -13,6 +13,7 @@ from . import __version__
 from .models import (
     Assessment,
     ConfidenceInfo,
+    Evidence,
     FraudLevel,
     FraudRiskAssessment,
     ImportanceAssessment,
@@ -66,6 +67,7 @@ _FRAUD_CONTENT_SIGNALS = {
     "content.fake_delivery",
     "content.qr_code",
     "content.urgency",
+    "content.payment_details_change",
 }
 
 _SEVERITY_TO_FRAUD: dict[str, FraudLevel] = {
@@ -96,6 +98,7 @@ _STRONG_CONTENT_SIGNALS = {
     "content.impersonation",
     "content.credential_request",
     "content.verification_bypass",
+    "content.payment_details_change",
 }
 
 
@@ -110,6 +113,23 @@ def _assess_fraud(signals: list[Signal], envelope: MessageEnvelope, importance: 
         )
     top = max(fraud_signals, key=lambda s: SEVERITY_RANK[s.severity])
     level = _SEVERITY_TO_FRAUD[top.severity]
+    # Combination rule: 2+ distinct content fraud signals at moderate+ (e.g. urgency +
+    # payment request + secrecy) indicate structured social engineering even when no
+    # single signal is high/critical on its own.
+    content_fraud_ids = {s.signal_id for s in fraud_signals if s.signal_id.startswith("content.")}
+    strong_hits = [i for i in content_fraud_ids if i in _STRONG_CONTENT_SIGNALS]
+    if len(content_fraud_ids) >= 3 and SEVERITY_RANK[top.severity] <= 2 and not strong_hits:
+        level = "high"
+        fraud_signals = fraud_signals + [
+            Signal(
+                signal_id="content.combination_social_engineering",
+                category="content",
+                description="3+ distinct moderate content signals co-occur (urgency/payment/secrecy pattern)",
+                evidence=[Evidence(source="signal_combination", detail=f"signals: {sorted(content_fraud_ids)[:5]}")],
+                severity="high",
+                limitations="Combination of weak keywords can false-positive on legitimate urgent mail.",
+            )
+        ]
     # Known contacts get the benefit of the doubt for content-only signals on
     # consequential messages — but technical signals (URL/auth/attachment/
     # impersonation/credential/bypass) always keep their severity, because a

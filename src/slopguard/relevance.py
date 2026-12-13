@@ -17,6 +17,21 @@ def _norm(sender: str | None) -> str:
     return (sender or "").strip().lower()
 
 
+def is_generic_outreach(signals: list) -> bool:
+    """True when quality signals mark the message as generic mass outreach.
+
+    Generic = very short with no context, OR templated AND lacking concrete
+    specifics. A templated opener alone is not enough — a personalized
+    message can contain '15-min call' and still be genuinely relevant.
+    """
+    ids = {s.signal_id for s in signals}
+    if "quality.low_information" in ids:
+        return True
+    if "quality.multi_template_markers" in ids:
+        return True
+    return "quality.template_markers" in ids and "quality.low_specificity" in ids
+
+
 def assess_relevance(envelope: MessageEnvelope, prefs: UserPreferences) -> RelevanceAssessment:
     # Exact-address match only: sharing a domain with a trusted sender is NOT trust.
     sender = _norm(envelope.sender)
@@ -63,8 +78,16 @@ def _hits(text: str, terms: list[str]) -> list[str]:
     return found
 
 
-def assess_relevance_profile(envelope: MessageEnvelope, profile: RelevanceProfile) -> RelevanceAssessment:
-    """Deterministic profile-based relevance. Fraud is intentionally NOT part of this."""
+def assess_relevance_profile(
+    envelope: MessageEnvelope, profile: RelevanceProfile, *, outreach: bool = False
+) -> RelevanceAssessment:
+    """Deterministic profile-based relevance. Fraud is intentionally NOT part of this.
+
+    `outreach` is True when deterministic quality signals mark the message as
+    templated / low-information mass outreach. Keyword overlap with an
+    interest (e.g. a recruiter mentioning "hiring") must not make unsolicited
+    outreach highly relevant, so outreach from unknown senders is capped.
+    """
     sender = _norm(envelope.sender)
     if sender and any(sender == _norm(s) for s in profile.trusted_relationships):
         return RelevanceAssessment(level="high", matched_rules=["trusted_relationship"])
@@ -93,12 +116,16 @@ def assess_relevance_profile(envelope: MessageEnvelope, profile: RelevanceProfil
         score += 1
         rules.append(f"role:{t}")
 
+    unknown_sender = envelope.known_contact is False
+    if unknown_sender and outreach and score >= 3:
+        # keyword overlap on templated outreach is not genuine relevance
+        return RelevanceAssessment(level="low", matched_rules=rules + ["outreach_cap_unknown_sender"])
     if score >= 3:
         return RelevanceAssessment(level="high", matched_rules=rules)
     if score >= 1:
         return RelevanceAssessment(level="medium", matched_rules=rules)
     if not envelope.body_text:
         return RelevanceAssessment(level="unknown", matched_rules=["no_content"])
-    if envelope.known_contact is False:
+    if unknown_sender:
         return RelevanceAssessment(level="low", matched_rules=["no_profile_match_unknown_sender"])
     return RelevanceAssessment(level="unknown", matched_rules=["no_profile_match"])

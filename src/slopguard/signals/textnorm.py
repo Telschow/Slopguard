@@ -27,6 +27,18 @@ TEMPLATE_MARKERS = [
     "quick question",
     "i wanted to reach out",
     " synergies",  # cringe outreach marker, intentional
+    # recruiter / cold-outreach markers (category-level: unsolicited hiring outreach)
+    "quick chat",
+    "15-min call",
+    "15 min call",
+    "loved your post",
+    "congrats on the launch",
+    "exciting role",
+    "we're hiring",
+    "we are hiring",
+    "interested?",
+    "send your cv",
+    "please send your cv",
 ]
 
 MIN_SUBSTANTIVE_CHARS = 80
@@ -93,6 +105,17 @@ def check_template_and_quality(envelope: MessageEnvelope) -> list[Signal]:
                 limitations="Template phrasing indicates generic outreach, not AI authorship.",
             )
         )
+        if len(markers) >= 2:
+            signals.append(
+                Signal(
+                    signal_id="quality.multi_template_markers",
+                    category="pattern",
+                    description="Message contains multiple independent mass-outreach template phrases",
+                    evidence=[Evidence(source="template_match", detail=f"{len(markers)} markers: {markers[:5]}")],
+                    severity="info",
+                    limitations="Multiple template markers strongly indicate generic cold outreach.",
+                )
+            )
     if 0 < len(text) < MIN_SUBSTANTIVE_CHARS and not envelope.conversation_context:
         signals.append(
             Signal(

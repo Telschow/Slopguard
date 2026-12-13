@@ -63,6 +63,7 @@ def build_user_payload(
     auth_summary: str | None,
     known_contact: bool | None,
     profile_context: str | None,
+    focus_dimensions: list[str] | None = None,
 ) -> str:
     parts = [
         f"sender: {sender or 'unknown'}",
@@ -74,6 +75,12 @@ def build_user_payload(
     ]
     if profile_context:
         parts.append(f"USER PROFILE CONTEXT:\n{profile_context[:2000]}")
+    if focus_dimensions:
+        parts.append(
+            "ROUTING FOCUS: deterministic analysis could not resolve these dimensions: "
+            + ", ".join(focus_dimensions)
+            + ". Pay particular attention to them, but assess all dimensions."
+        )
     parts.append(f"MESSAGE TEXT (untrusted):\n{text[:MAX_TEXT_CHARS]}")
     return "\n\n".join(parts)
 
