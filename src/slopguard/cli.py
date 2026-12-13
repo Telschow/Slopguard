@@ -226,6 +226,11 @@ def cmd_gmail_auth(args: argparse.Namespace, settings: Settings) -> int:
     print("Opening browser for Google consent (scope: gmail.readonly only)...")
     refresh = run_oauth_flow(cred, port=args.port)
     KeyringTokenStore().save(refresh)
+    repo = Repository(settings.db_path)
+    with repo._lock, repo._conn:
+        repo._conn.execute("INSERT OR REPLACE INTO preferences (key, value) VALUES ('gmail_cred_stored', '1')")
+    repo.audit("gmail_auth_completed", detail="scope=gmail.readonly token=keychain")
+    repo.close()
     print("Refresh token stored in the OS keychain (never on disk). Done.")
     return 0
 
@@ -386,6 +391,7 @@ def cmd_disconnect(args: argparse.Namespace, settings: Settings) -> int:
         cur = repo._conn.execute("DELETE FROM messages WHERE id LIKE ?", (f"{args.service}-%",))
         removed = cur.rowcount
         repo._conn.execute("DELETE FROM preferences WHERE key = ?", (f"{args.service}_history_id",))
+        repo._conn.execute("DELETE FROM preferences WHERE key = ?", (f"{args.service}_cred_stored",))
     repo.audit("account_disconnected", detail=f"service={args.service} messages_removed={removed}")
     repo.close()
     print(f"disconnected {args.service}: credentials removed from keychain, {removed} local messages deleted")

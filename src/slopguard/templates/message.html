@@ -47,6 +47,15 @@
       {% endfor %}
     </select>
     <input name="note" placeholder="optional note">
+    <div class="small muted" style="margin-bottom:0.6rem">
+      Optional ratings:
+      relevance <select name="relevance_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
+      importance <select name="importance_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
+      fraud <select name="fraud_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
+      ranking <select name="ranking_rating" style="width:auto;display:inline-block"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      explanation <select name="explanation_useful" style="width:auto;display:inline-block"><option value="">—</option><option value="true">helpful</option><option value="false">not helpful</option></select>
+      seconds spent <input name="time_spent_s" type="number" min="0" step="1" placeholder="s" style="width:70px;display:inline-block">
+    </div>
     <button type="submit">Record feedback</button>
   </form>
   {% if feedback %}

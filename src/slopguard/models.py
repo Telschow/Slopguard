@@ -185,6 +185,7 @@ class Assessment(StrictModel):
     processing_duration_ms: float = 0.0
     inference_provider: str = "none"
     llm_routing: dict[str, Any] | None = None  # RoutingDecision when a router ran
+    cloud_transmission: dict[str, Any] | None = None  # explicit record of whether content left the machine
 
 
 # ---------------------------------------------------------------------------
@@ -264,6 +265,13 @@ class UserFeedback(StrictModel):
     kind: FeedbackKind
     note: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
+    # Phase 4: structured per-message ratings (all optional, user-supplied)
+    relevance_correct: bool | None = None  # was the relevance level right?
+    importance_correct: bool | None = None  # was the importance category right?
+    fraud_correct: bool | None = None  # was the fraud level right?
+    ranking_rating: int | None = Field(default=None, ge=1, le=5)  # 1=bad .. 5=good prioritization
+    explanation_useful: bool | None = None  # were the reasons/evidence useful?
+    time_spent_s: float | None = None  # SELF-REPORTED seconds spent on this message (never claimed as measured savings)
 
 
 class ProtectionMode(StrEnum):

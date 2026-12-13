@@ -49,6 +49,12 @@ class AnalyzeRequest(BaseModel):
 class FeedbackRequest(BaseModel):
     kind: FeedbackKind
     note: str | None = None
+    relevance_correct: bool | None = None
+    importance_correct: bool | None = None
+    fraud_correct: bool | None = None
+    ranking_rating: int | None = None
+    explanation_useful: bool | None = None
+    time_spent_s: float | None = None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -168,6 +174,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "assessment": result.assessment.model_dump(mode="json"),
                 "decision": result.decision.model_dump(mode="json"),
                 "receipt": result.receipt.model_dump(mode="json") if result.receipt else None,
+                "external_transmission": result.assessment.cloud_transmission,
             }
         )
 
@@ -218,6 +225,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "origin": a.origin.classification if a else None,
                     "proposed_action": d.proposed_action.action if d else None,
                     "reason_codes": d.reason_codes if d else [],
+                    "cloud_transmission": (a.cloud_transmission or {}).get("status") if a else None,
                 }
             )
         return {"messages": out}
@@ -246,6 +254,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             kind=req.kind,
             note=req.note,
             created_at=utcnow(),
+            relevance_correct=req.relevance_correct,
+            importance_correct=req.importance_correct,
+            fraud_correct=req.fraud_correct,
+            ranking_rating=req.ranking_rating,
+            explanation_useful=req.explanation_useful,
+            time_spent_s=req.time_spent_s,
         )
         repo.save_feedback(fb)
         repo.audit("feedback", message_id=message_id, detail=f"kind={req.kind.value}")
@@ -281,6 +295,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.save_preferences(prefs)
         repo.audit("preferences_updated", detail=f"mode={prefs.protection_mode.value}")
         return {"saved": prefs.model_dump(mode="json")}
+
+    @app.get("/api/metrics/product")
+    def product_metrics() -> dict[str, Any]:
+        """Phase 4 product metrics from real local state. Time figures are self-reported."""
+        return repo.product_metrics()
 
     @app.get("/api/stats")
     def stats() -> dict[str, Any]:
@@ -643,15 +662,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/messages/{message_id}/feedback", response_class=HTMLResponse)
     def message_feedback(
-        request: Request, message_id: str, kind: str = Form(...), note: str = Form(""), csrf: str = Form("")
+        request: Request,
+        message_id: str,
+        kind: str = Form(...),
+        note: str = Form(""),
+        csrf: str = Form(""),
+        relevance_correct: str = Form(""),
+        importance_correct: str = Form(""),
+        fraud_correct: str = Form(""),
+        ranking_rating: str = Form(""),
+        explanation_useful: str = Form(""),
+        time_spent_s: str = Form(""),
     ) -> HTMLResponse:
         check_csrf(request, csrf)
+
+        def _bool(v: str) -> bool | None:
+            return True if v == "true" else False if v == "false" else None
+
         fb = UserFeedback(
             feedback_id=f"fb-{uuid.uuid4().hex[:12]}",
             message_id=message_id,
             kind=FeedbackKind(kind),
             note=note or None,
             created_at=utcnow(),
+            relevance_correct=_bool(relevance_correct),
+            importance_correct=_bool(importance_correct),
+            fraud_correct=_bool(fraud_correct),
+            ranking_rating=int(ranking_rating) if ranking_rating else None,
+            explanation_useful=_bool(explanation_useful),
+            time_spent_s=float(time_spent_s) if time_spent_s else None,
         )
         repo.save_feedback(fb)
         repo.audit("feedback", message_id=message_id, detail=f"kind={kind}")
@@ -700,6 +739,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def demo_page(request: Request, profile: str = "pm") -> HTMLResponse:
         return _page(request, "demo.html", profiles=BUILTIN_PROFILES, profile=profile)
 
+    def _gmail_status() -> dict[str, Any]:
+        """Connection status from local markers — never touches the keychain or exposes the token."""
+        with repo._lock:
+            cred = repo._conn.execute("SELECT value FROM preferences WHERE key = 'gmail_cred_stored'").fetchone()
+            hist = repo._conn.execute("SELECT value FROM preferences WHERE key = 'gmail_history_id'").fetchone()
+        return {
+            "connected": cred is not None,
+            "scope": "https://www.googleapis.com/auth/gmail.readonly",
+            "synced_up_to_history_id": hist["value"] if hist else None,
+            "token_stored_in": "OS keychain (keyring)" if cred else None,
+        }
+
     @app.get("/settings", response_class=HTMLResponse)
     def settings_page(request: Request) -> HTMLResponse:
         return _page(
@@ -709,6 +760,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             saved=False,
             proposals=repo.list_proposals("pending"),
             profiles=BUILTIN_PROFILES,
+            gmail=_gmail_status(),
         )
 
     @app.post("/settings", response_class=HTMLResponse)
@@ -737,7 +789,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         prefs.updated_at = utcnow()
         repo.save_preferences(prefs)
         repo.audit("preferences_updated", detail=f"mode={prefs.protection_mode.value}")
-        return _page(request, "settings.html", prefs=prefs, saved=True)
+        return _page(request, "settings.html", prefs=prefs, saved=True, gmail=_gmail_status())
 
     @app.get("/evaluation", response_class=HTMLResponse)
     def evaluation_page(request: Request) -> HTMLResponse:

@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS feedback (
     message_id TEXT NOT NULL,
     kind TEXT NOT NULL,
     note TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    ratings TEXT
 );
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,6 +111,10 @@ class Repository:
         self._conn.row_factory = sqlite3.Row
         with self._lock, self._conn:
             self._conn.executescript(SCHEMA)
+            # migration: add ratings column to pre-existing feedback tables
+            cols = {r[1] for r in self._conn.execute("PRAGMA table_info(feedback)").fetchall()}
+            if "ratings" not in cols:
+                self._conn.execute("ALTER TABLE feedback ADD COLUMN ratings TEXT")
 
     def close(self) -> None:
         with self._lock:
@@ -229,39 +234,58 @@ class Repository:
     def save_feedback(self, feedback: UserFeedback) -> None:
         with self._lock, self._conn:
             self._conn.execute(
-                "INSERT INTO feedback (id, message_id, kind, note, created_at) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO feedback (id, message_id, kind, note, created_at, ratings) VALUES (?, ?, ?, ?, ?, ?)",
                 (
                     feedback.feedback_id,
                     feedback.message_id,
                     feedback.kind.value,
                     feedback.note,
                     feedback.created_at.isoformat(),
+                    feedback.model_dump_json(
+                        include={
+                            "relevance_correct",
+                            "importance_correct",
+                            "fraud_correct",
+                            "ranking_rating",
+                            "explanation_useful",
+                            "time_spent_s",
+                        }
+                    ),
                 ),
             )
 
+    def _feedback_cols(self) -> list[str]:
+        cols = {r[1] for r in self._conn.execute("PRAGMA table_info(feedback)").fetchall()}
+        return ["id", "message_id", "kind", "note", "created_at"] + (["ratings"] if "ratings" in cols else [])
+
     def list_feedback(self, message_id: str | None = None, limit: int = 100) -> list[UserFeedback]:
+        cols = ", ".join(self._feedback_cols())
         with self._lock:
             if message_id:
                 rows = self._conn.execute(
-                    "SELECT id, message_id, kind, note, created_at FROM feedback WHERE message_id = ?"
-                    " ORDER BY created_at DESC LIMIT ?",
+                    f"SELECT {cols} FROM feedback WHERE message_id = ? ORDER BY created_at DESC LIMIT ?",
                     (message_id, limit),
                 ).fetchall()
             else:
                 rows = self._conn.execute(
-                    "SELECT id, message_id, kind, note, created_at FROM feedback ORDER BY created_at DESC LIMIT ?",
+                    f"SELECT {cols} FROM feedback ORDER BY created_at DESC LIMIT ?",
                     (limit,),
                 ).fetchall()
-        return [
-            UserFeedback(
-                feedback_id=r["id"],
-                message_id=r["message_id"],
-                kind=FeedbackKind(r["kind"]),
-                note=r["note"],
-                created_at=datetime.fromisoformat(r["created_at"]),
+        out: list[UserFeedback] = []
+        for r in rows:
+            ratings_raw = dict(r).get("ratings")
+            ratings = json.loads(ratings_raw) if ratings_raw else {}
+            out.append(
+                UserFeedback(
+                    feedback_id=r["id"],
+                    message_id=r["message_id"],
+                    kind=FeedbackKind(r["kind"]),
+                    note=r["note"],
+                    created_at=datetime.fromisoformat(r["created_at"]),
+                    **{k: v for k, v in ratings.items() if k in UserFeedback.model_fields},
+                )
             )
-            for r in rows
-        ]
+        return out
 
     # -- audit -----------------------------------------------------------------
     def audit(
@@ -307,6 +331,94 @@ class Repository:
         return UserPreferences.model_validate_json(row["value"]) if row else None
 
     # -- stats --------------------------------------------------------------------
+    def product_metrics(self, price_in_per_m: float = 0.15, price_out_per_m: float = 0.60) -> dict[str, Any]:
+        """Phase 4 product metrics computed from real local state (feedback + decisions + audit).
+
+        All counts are actual rows; time_spent is user self-reported and labelled as such.
+        """
+        import re
+
+        with self._lock:
+            fb_rows = self._conn.execute(
+                f"SELECT {', '.join(self._feedback_cols())} FROM feedback ORDER BY created_at DESC LIMIT 10000"
+            ).fetchall()
+            fb = [
+                UserFeedback(
+                    feedback_id=r["id"],
+                    message_id=r["message_id"],
+                    kind=FeedbackKind(r["kind"]),
+                    note=r["note"],
+                    created_at=datetime.fromisoformat(r["created_at"]),
+                    **{
+                        k: v
+                        for k, v in (json.loads(dict(r).get("ratings") or "{}")).items()
+                        if k in UserFeedback.model_fields
+                    },
+                )
+                for r in fb_rows
+            ]
+            decisions = {
+                r["message_id"]: json.loads(r["data"])
+                for r in self._conn.execute("SELECT message_id, data FROM decisions").fetchall()
+            }
+            audit_rows = self._conn.execute("SELECT detail FROM audit WHERE event = 'inference_done'").fetchall()
+            proposals = self._conn.execute(
+                "SELECT status, COUNT(*) c FROM preference_proposals GROUP BY status"
+            ).fetchall()
+
+        total = len(fb)
+        corrections = sum(1 for f in fb if f.kind in (FeedbackKind.INCORRECT, FeedbackKind.FALSE_WARNING))
+        useful_prioritized = important_deprioritized = irrelevant_identified = 0
+        for f in fb:
+            action = (decisions.get(f.message_id) or {}).get("proposed_action", {}).get("action")
+            if f.kind in (FeedbackKind.IMPORTANT, FeedbackKind.CORRECT) and action == "deliver":
+                useful_prioritized += 1
+            if f.kind == FeedbackKind.IMPORTANT and action not in (None, "deliver"):
+                important_deprioritized += 1
+            if f.kind == FeedbackKind.UNWANTED and action in (
+                "add_label",
+                "archive",
+                "move_to_low_priority",
+                "deliver_with_warning",
+            ):
+                irrelevant_identified += 1
+
+        rankings = [f.ranking_rating for f in fb if f.ranking_rating is not None]
+        expl = [f.explanation_useful for f in fb if f.explanation_useful is not None]
+        rel = [f.relevance_correct for f in fb if f.relevance_correct is not None]
+        times = [f.time_spent_s for f in fb if f.time_spent_s is not None]
+
+        tok_in = tok_out = 0
+        lat: list[float] = []
+        for row in audit_rows:
+            d = row["detail"]
+            m_in = re.search(r"in_tok=(\d+)", d)
+            m_out = re.search(r"out_tok=(\d+)", d)
+            m_lat = re.search(r"latency_ms=([\d.]+)", d)
+            tok_in += int(m_in.group(1)) if m_in else 0
+            tok_out += int(m_out.group(1)) if m_out else 0
+            lat.append(float(m_lat.group(1)) if m_lat else 0.0)
+
+        return {
+            "feedback_total": total,
+            "correction_rate": round(corrections / total, 4) if total else None,
+            "useful_messages_correctly_prioritized": useful_prioritized,
+            "important_messages_deprioritized": important_deprioritized,
+            "irrelevant_messages_identified": irrelevant_identified,
+            "ranking_rating_mean": round(sum(rankings) / len(rankings), 3) if rankings else None,
+            "ranking_rating_n": len(rankings),
+            "explanation_useful_rate": round(sum(expl) / len(expl), 4) if expl else None,
+            "relevance_agreement_rate": round(sum(rel) / len(rel), 4) if rel else None,
+            "time_spent_s_self_reported_mean": round(sum(times) / len(times), 1) if times else None,
+            "time_spent_s_note": "user self-reported; NOT a measured time saving",
+            "inference_calls": len(audit_rows),
+            "inference_input_tokens": tok_in,
+            "inference_output_tokens": tok_out,
+            "inference_cost_usd": round(tok_in / 1e6 * price_in_per_m + tok_out / 1e6 * price_out_per_m, 6),
+            "inference_latency_ms_avg": round(sum(lat) / len(lat), 1) if lat else None,
+            "preference_proposals": {p["status"]: p["c"] for p in proposals},
+        }
+
     def stats(self) -> dict[str, Any]:
         with self._lock:
             total = self._conn.execute("SELECT COUNT(*) c FROM messages").fetchone()["c"]

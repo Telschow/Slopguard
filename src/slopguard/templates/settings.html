@@ -38,6 +38,20 @@
   </select>
   <button type="submit">Save</button>
 </form>
+<h2>Gmail pilot connection</h2>
+<table>
+  <tr><th>Status</th><td>{% if gmail.connected %}<span class="badge b-warn">connected (read-only)</span>{% else %}<span class="badge b-muted">not connected</span>{% endif %}</td></tr>
+  <tr><th>OAuth scope</th><td class="small"><code>{{ gmail.scope }}</code> — read-only, no send/delete/modify</td></tr>
+  <tr><th>Token storage</th><td class="small">{{ gmail.token_stored_in }}</td></tr>
+  <tr><th>Synced up to historyId</th><td class="small">{{ gmail.synced_up_to_history_id or '—' }}</td></tr>
+</table>
+<p class="small muted">Connect: <code>slopguard gmail-auth --credentials client_secret.json</code>, then
+<code>slopguard gmail-sync --credentials client_secret.json --authorize</code>.
+Disconnect and delete local data: <code>slopguard disconnect gmail</code>.
+Real message content is never sent to a cloud model unless you explicitly enable
+<code>SLOGUARD_ALLOW_CLOUD_REAL_CONTENT</code>; every message records whether its content left this machine
+(<code>cloud_transmission</code> on each assessment).</p>
+
 {% if proposals %}
 <h2>Suggested preference changes (from your feedback — review before applying)</h2>
 <table>
