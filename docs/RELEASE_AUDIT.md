@@ -57,7 +57,7 @@ Every finding is classified:
 
 ## F. Owner decisions (explicitly pending)
 
-- **License:** ADR-0006 recommends Apache-2.0; no LICENSE file committed, no approval given. Pending.
+- **License:** RESOLVED 2026-12-13 — owner approved Apache-2.0 (ADR-0006 accepted, `LICENSE` committed).
 - **Publication:** repo stays private; no push, no visibility change without explicit approval.
 - **Live Gmail pilot:** requires explicit authorization; onboarding/disconnect flow in `docs/PILOT.md`.
 
@@ -84,7 +84,7 @@ Every finding is classified:
 
 ```
 README.md · PRODUCT.md · DESIGN.md · GLOSSARY.md · AGENTS.md · CONTRIBUTING.md · SECURITY.md
-LICENSE                       # PENDING owner approval (ADR-0006) — omit until then
+LICENSE                       # Apache-2.0 (owner-approved, ADR-0006)
 pyproject.toml · uv.lock · babel.cfg · .gitignore · .env.example (if present)
 src/slopguard/                # package incl. templates/, static/ (css/js/fonts), locales/
 tests/                        # incl. test_i18n.py

@@ -151,11 +151,10 @@ Contribute: see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities priva
 capabilities, evaluation, privacy, limitations, roadmap, ADRs, and the pre-publication audit
 ([docs/RELEASE_AUDIT.md](docs/RELEASE_AUDIT.md)).
 
-## License status
+## License
 
-Not yet licensed. ADR-0006 recommends **Apache-2.0** (MIT as the lighter alternative); the decision
-is pending owner approval and no LICENSE file is committed yet. The repository is currently
-private and unpublished.
+**Apache-2.0** (approved by the owner, ADR-0006 resolved). See `LICENSE` and
+`THIRD_PARTY_NOTICES.md` for third-party components and their licenses.
 
 ## Roadmap
 

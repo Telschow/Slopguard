@@ -1,7 +1,7 @@
 # Release notes — v0.3.0a1 "Public preview" (recommended tag: `v0.3.0a1`)
 
-Status: **prepared, not published**. Publication requires explicit owner approval; the license
-decision (ADR-0006, Apache-2.0 recommended) is still pending and no LICENSE file is committed.
+Status: **prepared, not published**. License approved by the owner: **Apache-2.0** (ADR-0006
+resolved; `LICENSE` committed). Publication still requires explicit owner approval of the push.
 
 ## What this release is
 
@@ -25,7 +25,7 @@ it — no new product features.
   fraud handling is profile-independent.
 - Gmail **read-only** adapter (mock-tested only — no live account has ever been accessed).
 - 140 automated tests (125 unit/integration/security/i18n + 15 browser e2e with axe-core),
-  ruff/format/mypy clean, i18n coverage gate (274 msgids, DE+ES complete).
+  ruff/format/mypy clean, i18n coverage gate (275 msgids, DE+ES complete).
 - Frozen synthetic evaluation sets (hash-pinned) with an independent metric verifier
   (`scripts/verify_metrics.py`).
 

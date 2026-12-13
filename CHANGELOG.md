@@ -4,8 +4,8 @@ All notable changes. Versions follow SemVer; pre-1.0 minor bumps may include bre
 
 ## [0.3.0a1] — public preview (prepared, not yet published)
 
-Release title: **"Public preview — attention queue"**. License decision still pending
-(ADR-0006; Apache-2.0 recommended, staged in `docs/proposed-licenses/`).
+Release title: **"Public preview — attention queue"**. Licensed under **Apache-2.0**
+(owner-approved; ADR-0006 resolved; `LICENSE` committed).
 
 ### Added
 
