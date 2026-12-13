@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Attention queue</h1>
-<p class="muted small">Mode: {{ prefs.protection_mode.value }} · kill switch {{ "ON" if prefs.automation_kill_switch else "OFF" }}. Grouped from real local assessments; nothing leaves this machine.</p>
+<h1>What deserves your attention right now?</h1>
+<p class="muted small">{{ groups["attention"] | length }} to review · {{ groups["security"] | length }} security risk · {{ groups["low_priority"] | length }} low priority · {{ groups["uncertain"] | length }} uncertain —
+mode {{ prefs.protection_mode.value }}, kill switch {{ "ON" if prefs.automation_kill_switch else "OFF" }}.
+Every row shows why, and whether AI inference was used (⚡) or the decision was fully deterministic (local).</p>
 
 {% macro msg_row(item) %}
 <tr>
@@ -10,7 +12,10 @@
   <td><span class="badge {% if item.a.fraud_risk.level in ('high','critical') %}b-danger{% elif item.a.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ item.a.fraud_risk.level }}</span></td>
   <td class="small">{{ item.a.importance.category }}</td>
   <td class="small">{{ item.d.proposed_action.action if item.d else "—" }}</td>
-  <td class="small muted">{{ item.d.reason_codes | join(", ") if item.d else "" }}</td>
+  <td class="small muted">{{ item.d.reason_codes | join(", ") if item.d else "" }}
+    <br>{% if item.llm_used %}<span class="small" style="color:var(--accent)">⚡ AI-assisted</span>{% else %}<span class="small muted">deterministic (local)</span>{% endif %}
+    {% if item.transmission == "sent" %}<br><span class="small" style="color:var(--warn)">content sent to cloud (redacted)</span>{% elif item.transmission == "blocked_by_policy" %}<br><span class="small muted">cloud blocked by policy</span>{% endif %}
+  </td>
 </tr>
 {% endmacro %}
 

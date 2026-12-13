@@ -332,10 +332,12 @@ def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_eval2(args: argparse.Namespace, settings: Settings) -> int:
-    """Phase-3 large evaluation: 5 configs on the frozen test split of benchmarks/big/."""
+    """Large evaluation: 5 configs on the frozen test split of benchmarks/big/
+    (or the untouched challenge set with --challenge)."""
     from .evalrunner2 import run_eval2
 
-    big_dir = Path(__file__).resolve().parents[2] / "benchmarks" / "big"
+    base = Path(__file__).resolve().parents[2] / "benchmarks"
+    big_dir = base / "challenge" if getattr(args, "challenge", False) else base / "big"
     reports_dir = big_dir / "reports"
     db_path = Path(args.db) if args.db else settings.db_path.parent / "eval2.db"
     use_llm = settings.inference_provider != "none"
@@ -489,7 +491,8 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--db", help="scratch db path for the eval run")
     ev.set_defaults(func=cmd_eval)
 
-    ev2 = sub.add_parser("eval2", help="phase-3 large eval: 5 configs on frozen test split (200+ dataset)")
+    ev2 = sub.add_parser("eval2", help="large eval: 5 configs on frozen splits (200+ dataset or --challenge)")
+    ev2.add_argument("--challenge", action="store_true", help="run on the untouched benchmarks/challenge set")
     ev2.add_argument("--db", help="scratch db path")
     ev2.set_defaults(func=cmd_eval2)
 

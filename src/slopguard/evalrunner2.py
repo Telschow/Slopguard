@@ -299,11 +299,16 @@ def run_eval2(
     stability_cases: int = 30,
     stability_repeats: int = 3,
 ) -> dict[str, Any]:
-    dev_rows, dev_manifest = load_split(big_dir, "dev")
-    test_rows, test_manifest = load_split(big_dir, "test")
+    if (big_dir / "challenge.manifest.json").exists():
+        # challenge set: single frozen split, no dev sanity split
+        test_rows, test_manifest = load_split(big_dir, "challenge")
+        dev_rows, dev_manifest = test_rows, test_manifest
+    else:
+        dev_rows, dev_manifest = load_split(big_dir, "dev")
+        test_rows, test_manifest = load_split(big_dir, "test")
     ext_path = big_dir / "dev_ext.manifest.json"
     dev_ext_rows: list[dict[str, Any]] = []
-    if ext_path.exists():
+    if ext_path.exists() and (big_dir / "challenge.manifest.json").exists() is False:
         dev_ext_rows, _dev_ext_manifest = load_split(big_dir, "dev_ext")
     dev_rows = dev_rows + dev_ext_rows
     reports_dir.mkdir(parents=True, exist_ok=True)

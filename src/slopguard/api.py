@@ -724,15 +724,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             d = repo.get_decision_for_message(env.message_id)
             if a is None:
                 continue
-            item = {"env": env, "a": a, "d": d}
+            routing = a.llm_routing or {}
+            item = {
+                "env": env,
+                "a": a,
+                "d": d,
+                "llm_used": bool(routing.get("route_to_llm"))
+                or (
+                    a.inference_provider not in ("none",) and a.llm_routing is not None and routing.get("route_to_llm")
+                ),
+                "llm_routing_reasons": routing.get("reasons", []),
+                "transmission": (a.cloud_transmission or {}).get("status"),
+            }
             if a.fraud_risk.level in ("high", "critical"):
                 groups["security"].append(item)
-            elif a.confidence.abstain or (a.origin.classification == "unknown" and a.relevance.level == "unknown"):
-                groups["uncertain"].append(item)
             elif a.relevance.level == "high" or a.importance.category in ("consequential", "potentially_important"):
                 groups["attention"].append(item)
+            elif a.confidence.abstain or (a.origin.classification == "unknown" and a.relevance.level == "unknown"):
+                groups["uncertain"].append(item)
             else:
                 groups["low_priority"].append(item)
+        imp_rank = {"consequential": 0, "potentially_important": 1, "unknown": 2, "ordinary": 3}
+        groups["attention"].sort(
+            key=lambda it: (imp_rank.get(it["a"].importance.category, 3), it["a"].relevance.level != "high")
+        )
+        groups["security"].sort(key=lambda it: 0 if it["a"].fraud_risk.level == "critical" else 1)
         return _page(request, "queue.html", groups=groups, prefs=load_prefs())
 
     @app.get("/demo", response_class=HTMLResponse)
