@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "split": "challenge",
+  "file": "challenge.jsonl",
+  "sha256": "e9677c6c9ade7f9958463050e48fbd02f7a3374bb0ea96b359e4730a552133b9",
+  "count": 100,
+  "seed": 20261214,
+  "note": "FINAL challenge set. Synthetic annotations. Generated once and frozen; never tune against it. Run only for final evaluation after all development is complete."
+}

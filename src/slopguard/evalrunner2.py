@@ -192,6 +192,103 @@ def _metrics(rows: list[dict], results: list[Any]) -> dict[str, Any]:
     }
 
 
+def _wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion."""
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return (round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4))
+
+
+def _metrics2(rows: list[dict], cfg_res: dict, det_res: dict | None) -> dict:
+    """Extended metrics: per-category breakdown, Wilson CIs, paired diff vs det baseline.
+
+    Independent of _metrics(): recomputed from per_case rows so the two can be
+    cross-checked (scripts/verify_metrics.py does exactly that).
+    """
+    per_case = cfg_res["per_case"]
+    hc = {"high", "critical"}
+    mod_plus = {"moderate", "high", "critical"}
+
+    def counts(threshold: set[str]) -> dict:
+        tp = fp = fn = tn = 0
+        for pc in per_case:
+            lab = pc["label_fraud"] in threshold
+            pred = pc["pred_fraud"] in threshold
+            tp += lab and pred
+            fp += pred and not lab
+            fn += lab and not pred
+            tn += (not lab) and (not pred)
+        return {"tp": tp, "fp": fp, "fn": fn, "tn": tn}
+
+    fhc = counts(hc)
+    fmp = counts(mod_plus)
+    prec = fhc["tp"] / (fhc["tp"] + fhc["fp"]) if fhc["tp"] + fhc["fp"] else 0.0
+    rec = fhc["tp"] / (fhc["tp"] + fhc["fn"]) if fhc["tp"] + fhc["fn"] else 0.0
+
+    # per-category fraud_hc
+    cats: dict[str, dict] = {}
+    for raw, pc in zip(rows, per_case, strict=True):
+        cat = raw["labels"].get("category", "unknown")
+        c = cats.setdefault(cat, {"n": 0, "pos": 0, "tp": 0, "fp": 0, "fn": 0})
+        c["n"] += 1
+        lab = pc["label_fraud"] in hc
+        pred = pc["pred_fraud"] in hc
+        c["pos"] += lab
+        c["tp"] += lab and pred
+        c["fp"] += pred and not lab
+        c["fn"] += lab and not pred
+    per_category = {
+        cat: {
+            "n": c["n"],
+            "positives": c["pos"],
+            "recall": round(c["tp"] / (c["tp"] + c["fn"]), 4) if c["tp"] + c["fn"] else None,
+            "precision": round(c["tp"] / (c["tp"] + c["fp"]), 4) if c["tp"] + c["fp"] else None,
+        }
+        for cat, c in sorted(cats.items())
+    }
+
+    # paired diff vs det baseline (McNemar table on high/critical fraud)
+    paired = None
+    if det_res and det_res.get("status") == "executed":
+        det_pc = {pc["id"]: pc for pc in det_res["per_case"]}
+        b = det_pc  # baseline
+        both = only_cfg = only_det = neither = 0
+        for pc in per_case:
+            pred = pc["pred_fraud"] in hc
+            lab = pc["label_fraud"] in hc
+            base_pred = b[pc["id"]]["pred_fraud"] in hc
+            if pred and lab and base_pred:
+                both += 1
+            elif pred and lab and not base_pred:
+                only_cfg += 1
+            elif base_pred and lab and not pred:
+                only_det += 1
+            elif not lab:
+                neither += 1
+        paired = {
+            "both_detect": both,
+            "only_this_config_detects": only_cfg,
+            "only_det_detects": only_det,
+            "neither_detects_nonfraud": neither,
+            "note": "paired per-case comparison on high/critical fraud labels vs 1_det_baseline",
+        }
+
+    return {
+        "fraud_hc_counts": fhc,
+        "fraud_hc_precision_ci95": _wilson(fhc["tp"], fhc["tp"] + fhc["fp"]),
+        "fraud_hc_recall_ci95": _wilson(fhc["tp"], fhc["tp"] + fhc["fn"]),
+        "fraud_hc_precision": round(prec, 4),
+        "fraud_hc_recall": round(rec, 4),
+        "fraud_mod_plus_counts": fmp,
+        "per_category": per_category,
+        "paired_vs_det": paired,
+    }
+
+
 def run_eval2(
     big_dir: Path,
     reports_dir: Path,
@@ -204,6 +301,11 @@ def run_eval2(
 ) -> dict[str, Any]:
     dev_rows, dev_manifest = load_split(big_dir, "dev")
     test_rows, test_manifest = load_split(big_dir, "test")
+    ext_path = big_dir / "dev_ext.manifest.json"
+    dev_ext_rows: list[dict[str, Any]] = []
+    if ext_path.exists():
+        dev_ext_rows, _dev_ext_manifest = load_split(big_dir, "dev_ext")
+    dev_rows = dev_rows + dev_ext_rows
     reports_dir.mkdir(parents=True, exist_ok=True)
     repo = Repository(db_path, store_bodies=False)
     envelopes_test = [_envelope(r, settings) for r in test_rows]
@@ -290,6 +392,13 @@ def run_eval2(
             ],
         }
 
+    # extended metrics: per-category, confidence intervals, paired diffs vs det baseline
+    det_results = results_by_config.get("1_det_baseline")
+    for _key, cfg_res in results_by_config.items():
+        if cfg_res.get("status") != "executed":
+            continue
+        cfg_res["metrics2"] = _metrics2(test_rows, cfg_res, det_results)
+
     # deterministic sanity on dev split
     prefs = UserPreferences()
     s = settings
@@ -299,6 +408,8 @@ def run_eval2(
     dev_metrics = _metrics(dev_rows, dev_results)
 
     # personalization agreement (restricted to profile-specific labels) — deterministic, all profiles
+    from .signals import run_signals as _run_signals
+
     personalization = {}
     for pid, profile in BUILTIN_PROFILES.items():
         correct = total = 0
@@ -307,7 +418,11 @@ def run_eval2(
             if not rt or len(rt) == 3:
                 continue
             total += 1
-            level = assess_relevance_profile(env, profile).level
+            from .relevance import is_generic_outreach as _igo
+
+            sigs = _run_signals(env)
+            outreach = _igo(sigs)
+            level = assess_relevance_profile(env, profile, outreach=outreach).level
             if (level == "high") == (pid in rt):
                 correct += 1
         personalization[pid] = {"cases": total, "agreement": round(correct / total, 4) if total else None}
@@ -341,10 +456,15 @@ def run_eval2(
         agree = sum(1 for i in range(n) if runs[0][i] == runs[1][i] == runs[2][i]) / n
         mean_tok = sum(tok_ins) / len(tok_ins)
         var_tok = (sum((t - mean_tok) ** 2 for t in tok_ins) / len(tok_ins)) ** 0.5
+        # identify unstable decisions: cases whose level differs across runs
+        unstable = [
+            {"id": subset[i]["id"], "levels": [r[i] for r in runs]} for i in range(n) if len({r[i] for r in runs}) > 1
+        ]
         stability = {
             "subset_cases": n,
             "repeats": stability_repeats,
             "fraud_level_agreement_across_repeats": round(agree, 4),
+            "unstable_cases": unstable,
             "input_tokens_mean": round(mean_tok, 1),
             "input_tokens_std": round(var_tok, 1),
             "abstained_calls": abstained_calls,
