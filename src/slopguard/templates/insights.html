@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Insights') }} — SlopGuard{% endblock %}
+{% block content %}
+<h1>{{ _('Insights') }}</h1>
+<p class="small muted">{{ _('All values are computed from the local database at request time. Measured values only — self-reported feedback is labelled as such.') }}</p>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Volume') }}</h2>
+  <div class="stat-row">
+    <div class="stat"><div class="n">{{ stats.messages }}</div><div class="l">{{ _('messages analyzed') }}</div></div>
+    <div class="stat"><div class="n">{{ stats.assessments }}</div><div class="l">{{ _('assessments') }}</div></div>
+    <div class="stat"><div class="n">{{ stats.decisions }}</div><div class="l">{{ _('policy decisions') }}</div></div>
+    <div class="stat"><div class="n">{{ stats.actions_executed }}</div><div class="l">{{ _('actions executed (observe-only: must be 0)') }}</div></div>
+    <div class="stat"><div class="n">{{ stats.feedback }}</div><div class="l">{{ _('feedback entries') }}</div></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2 style="margin-top:0">{{ _('Fraud-risk distribution') }}</h2>
+    <table class="data">
+      <tr><th>{{ _('Level') }}</th><th class="num">{{ _('Count') }}</th></tr>
+      {% for level, n in fraud_counts %}
+      <tr><td><span class="badge {% if level in ('high','critical') %}danger{% elif level == 'moderate' %}warn{% endif %}">{{ level | fraud_label }}</span></td><td class="num">{{ n }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2 style="margin-top:0">{{ _('Product metrics (from your feedback)') }}</h2>
+    {% if pm and pm.feedback_total %}
+    <dl class="kv">
+      <dt>{{ _('Correction rate') }}</dt><dd>{{ pm.correction_rate }}</dd>
+      <dt>{{ _('Useful msgs correctly prioritized') }}</dt><dd>{{ pm.useful_messages_correctly_prioritized }}</dd>
+      <dt>{{ _('Important msgs deprioritized') }}</dt><dd>{{ pm.important_messages_deprioritized }}</dd>
+      <dt>{{ _('Irrelevant msgs identified') }}</dt><dd>{{ pm.irrelevant_messages_identified }}</dd>
+      <dt>{{ _('Ranking rating (mean, n)') }}</dt><dd>{{ pm.ranking_rating_mean }} ({{ pm.ranking_rating_n }})</dd>
+      <dt>{{ _('Explanation helpful rate') }}</dt><dd>{{ pm.explanation_useful_rate }}</dd>
+      <dt>{{ _('Relevance agreement') }}</dt><dd>{{ pm.relevance_agreement_rate }}</dd>
+      <dt>{{ _('Time per message') }}</dt><dd>{{ pm.time_spent_s_self_reported_mean }} s — {{ pm.time_spent_s_note }}</dd>
+      <dt>{{ _('Inference calls / cost') }}</dt><dd>{{ pm.inference_calls }} · ${{ pm.inference_cost_usd }}</dd>
+      <dt>{{ _('Inference latency (avg)') }}</dt><dd>{{ pm.inference_latency_ms_avg }} ms</dd>
+    </dl>
+    {% else %}
+    <p class="muted">{{ _('No feedback yet. Rate messages on their detail page to populate these metrics.') }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

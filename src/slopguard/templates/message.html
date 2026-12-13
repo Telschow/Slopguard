@@ -1,68 +1,70 @@
 {% extends "base.html" %}
+{% block title %}{{ _('Message') }} — SlopGuard{% endblock %}
 {% block content %}
-{% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
-<h1>{{ env.subject or env.message_id }}</h1>
-<p class="small muted">From {{ env.sender or "unknown" }} · channel {{ env.channel.value }} · {{ env.timestamp }}</p>
-{% if assessment %}
-<div class="card">
-  <table>
-    <tr><th>Fraud risk</th><th>Quality</th><th>Relevance</th><th>Importance</th><th>Origin</th><th>Proposed action</th></tr>
-    <tr>
-      <td><span class="badge {% if assessment.fraud_risk.level in ('high','critical') %}b-danger{% elif assessment.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ assessment.fraud_risk.level }}</span></td>
-      <td class="small">{{ assessment.quality.classification }}</td>
-      <td class="small">{{ assessment.relevance.level }}</td>
-      <td class="small">{{ assessment.importance.category }}</td>
-      <td class="small">{{ assessment.origin.classification }}</td>
-      <td class="small">{{ decision.proposed_action.action if decision else "—" }}</td>
-    </tr>
-  </table>
-  {% if decision %}
-  <p class="small"><strong>Reasons:</strong> {{ decision.reason_codes | join(", ") }} — {{ decision.explanation }}</p>
-  <details><summary class="small">Decision trace</summary><pre>{{ decision.trace | join("\n") }}</pre></details>
-  {% endif %}
+{% if env and assessment %}
+<div class="queue-head">
+  <h1>{{ env.subject or _('(no subject)') }}</h1>
 </div>
-{% if assessment and assessment.signals %}
-<div class="card">
-  <h2 style="margin-top:0">Signals</h2>
-  <table>
-    <tr><th>Signal</th><th>Severity</th><th>Description</th></tr>
-    {% for s in assessment.signals %}
-    <tr><td class="small"><code>{{ s.signal_id }}</code></td><td>{{ s.severity }}</td><td class="small">{{ s.description }}</td></tr>
-    {% endfor %}
-  </table>
+<div class="grid-2">
+  <div class="panel">
+    <h3>{{ _('Assessment') }}</h3>
+    <dl class="kv">
+      <dt>{{ _('From') }}</dt><dd>{{ env.sender or _('unknown') }}</dd>
+      <dt>{{ _('Channel') }}</dt><dd>{{ env.channel.value }}</dd>
+      <dt>{{ _('Fraud risk') }}</dt><dd><span class="badge {% if assessment.fraud_risk.level in ('high','critical') %}danger{% elif assessment.fraud_risk.level == 'moderate' %}warn{% endif %}">{{ assessment.fraud_risk.level | fraud_label }}</span></dd>
+      <dt>{{ _('Importance') }}</dt><dd>{{ assessment.importance.category | importance_label }}</dd>
+      <dt>{{ _('Relevance') }}</dt><dd>{{ assessment.relevance.level | relevance_label }}</dd>
+      <dt>{{ _('Quality') }}</dt><dd>{{ assessment.quality.classification | quality_label }}</dd>
+      <dt>{{ _('Origin') }}</dt><dd>{{ assessment.origin.classification | origin_label }}</dd>
+      <dt>{{ _('Proposed action') }}</dt><dd><strong>{{ decision.proposed_action.action | action_label if decision else '—' }}</strong></dd>
+      <dt>{{ _('Processing') }}</dt><dd>{{ assessment.llm_routing.route_to_llm | _('AI-assisted') if assessment.llm_routing and assessment.llm_routing.route_to_llm else _('Deterministic (local)') }}</dd>
+      <dt>{{ _('Cloud transmission') }}</dt><dd>{{ (assessment.cloud_transmission.status | default('not_sent')) | transmission_label }}</dd>
+    </dl>
+    {% if decision and decision.reason_codes %}<h3>{{ _('Why') }}</h3><ul class="plain small">{% for rc in decision.reason_codes %}<li><code>{{ rc }}</code> {{ rc | reason_label }}</li>{% endfor %}</ul>{% endif %}
+    {% if assessment.recommended_verification_steps %}<h3>{{ _('Verify before acting') }}</h3><ul class="plain">{% for s in assessment.recommended_verification_steps %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    <h3>{{ _('Signals') }}</h3>
+    <ul class="plain small muted">{% for s in assessment.signals %}<li><code>{{ s.signal_id }}</code> — {{ s.description }}</li>{% else %}<li class="muted">{{ _('No deterministic signals fired.') }}</li>{% endfor %}</ul>
+    <h3>{{ _('Limitations') }}</h3>
+    <ul class="plain small muted">{% for l in assessment.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+  </div>
+  <div class="panel">
+    <h3>{{ _('Original message') }}</h3>
+    <p class="small muted">{{ _('Original content is never modified or translated.') }}</p>
+    <pre style="white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:12.5px">{{ env.body_text or _('(empty body)') }}</pre>
+    {% if env.urls %}<h3>{{ _('URLs') }}</h3><ul class="plain small">{% for u in env.urls %}<li><code>{{ u }}</code></li>{% endfor %}</ul>{% endif %}
+  </div>
 </div>
-{% endif %}
-{% if assessment and assessment.recommended_verification_steps %}
-<div class="card"><h2 style="margin-top:0">Recommended verification</h2>
-<ul>{% for step in assessment.recommended_verification_steps %}<li>{{ step }}</li>{% endfor %}</ul></div>
-{% endif %}
-{% endif %}
-<div class="card">
-  <h2 style="margin-top:0">Feedback</h2>
+
+<div class="panel">
+  <h3>{{ _('Feedback') }}</h3>
   <form method="post" action="/messages/{{ env.message_id }}/feedback">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <select name="kind">
+    <label for="kind">{{ _('Mark this message as') }}</label>
+    <select name="kind" id="kind">
       {% for k in ["correct","incorrect","important","unwanted","trusted_sender","suspicious_sender","never_filter_this_sender","always_review","false_warning"] %}
-      <option value="{{ k }}">{{ k }}</option>
+      <option value="{{ k }}">{{ k | feedback_label }}</option>
       {% endfor %}
     </select>
-    <input name="note" placeholder="optional note">
-    <div class="small muted" style="margin-bottom:0.6rem">
-      Optional ratings:
-      relevance <select name="relevance_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
-      importance <select name="importance_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
-      fraud <select name="fraud_correct" style="width:auto;display:inline-block"><option value="">—</option><option value="true">right</option><option value="false">wrong</option></select>
-      ranking <select name="ranking_rating" style="width:auto;display:inline-block"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-      explanation <select name="explanation_useful" style="width:auto;display:inline-block"><option value="">—</option><option value="true">helpful</option><option value="false">not helpful</option></select>
-      seconds spent <input name="time_spent_s" type="number" min="0" step="1" placeholder="s" style="width:70px;display:inline-block">
-    </div>
-    <button type="submit">Record feedback</button>
+    <label for="note">{{ _('Note (optional)') }}</label>
+    <input name="note" id="note" placeholder="{{ _('optional note') }}">
+    <fieldset style="border:0;padding:0;margin-bottom:12px">
+      <legend class="small muted">{{ _('Optional ratings') }}</legend>
+      <div class="small muted" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        {{ _('relevance') }} <select name="relevance_correct" style="width:auto;margin:0"><option value="">—</option><option value="true">{{ _('right') }}</option><option value="false">{{ _('wrong') }}</option></select>
+        {{ _('importance') }} <select name="importance_correct" style="width:auto;margin:0"><option value="">—</option><option value="true">{{ _('right') }}</option><option value="false">{{ _('wrong') }}</option></select>
+        {{ _('fraud') }} <select name="fraud_correct" style="width:auto;margin:0"><option value="">—</option><option value="true">{{ _('right') }}</option><option value="false">{{ _('wrong') }}</option></select>
+        {{ _('ranking') }} <select name="ranking_rating" style="width:auto;margin:0"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        {{ _('explanation') }} <select name="explanation_useful" style="width:auto;margin:0"><option value="">—</option><option value="true">{{ _('helpful') }}</option><option value="false">{{ _('not helpful') }}</option></select>
+        {{ _('seconds spent') }} <input name="time_spent_s" type="number" min="0" step="1" style="width:70px;margin:0">
+      </div>
+    </fieldset>
+    <button type="submit">{{ _('Record feedback') }}</button>
   </form>
   {% if feedback %}
-  <ul class="small muted">{% for f in feedback %}<li>{{ f.created_at }} — {{ f.kind.value }}{% if f.note %} ({{ f.note }}){% endif %}</li>{% endfor %}</ul>
+  <ul class="plain small muted">{% for f in feedback %}<li>{{ f.created_at | format_datetime }} — {{ f.kind.value | feedback_label }}{% if f.note %} ({{ f.note }}){% endif %}{% if f.ranking_rating %} · {{ _('ranking') }} {{ f.ranking_rating }}/5{% endif %}</li>{% endfor %}</ul>
   {% endif %}
 </div>
-{% if env.text %}
-<div class="card"><h2 style="margin-top:0">Message text (stored locally)</h2><pre>{{ env.text[:2000] }}</pre></div>
+{% else %}
+<div class="error-box">{{ _('Message not found.') }}</div>
 {% endif %}
 {% endblock %}

@@ -1,25 +1,65 @@
 {% extends "base.html" %}
+{% block title %}{{ _('Evaluation') }} — SlopGuard{% endblock %}
 {% block content %}
-<h1>Evaluation</h1>
-{% if report %}
-<p class="small muted">Generated {{ report.generated_at }} · git <code>{{ report.git_commit[:12] }}</code> ·
-  dataset v{{ report.dataset.manifest_version }} (sha256 <code>{{ report.dataset.sha256[:16] }}…</code>, {{ report.dataset.count }} synthetic cases, hash-verified against manifest)</p>
-{% set m = report.metrics %}
-{% set f = m.fraud_flagging_high_critical %}
-{% set u = m.unwanted_filtering %}
-<table>
-  <tr><th>Metric</th><th>Precision</th><th>Recall</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th></tr>
-  <tr><td>Fraud flagging (high/critical)</td><td>{{ f.precision }}</td><td>{{ f.recall }}</td><td>{{ f.f1 }}</td><td>{{ f.tp }}</td><td>{{ f.fp }}</td><td>{{ f.fn }}</td></tr>
-  <tr><td>Unwanted filtering</td><td>{{ u.precision }}</td><td>{{ u.recall }}</td><td>{{ u.f1 }}</td><td>{{ u.tp }}</td><td>{{ u.fp }}</td><td>{{ u.fn }}</td></tr>
-</table>
-<p class="small">Abstention rate: {{ m.abstention_rate }} · Important-message suppression: {{ m.important_message_suppression_count }} (must be 0) ·
-   invariant "important never hidden": <strong>{{ report.safety_invariants.important_messages_never_hidden }}</strong></p>
-<h2>Baselines</h2>
-<ul class="small">{% for name, status in report.config.baselines.items() %}<li><code>{{ name }}</code>: {{ status }}</li>{% endfor %}</ul>
-<h2>Limitations</h2>
-<ul class="small muted">{% for l in report.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
-<p class="small muted">Reproduce: <code>{{ report.reproduce }}</code>. Full per-case table: <code>benchmarks/reports/latest.json</code>.</p>
+<h1>{{ _('Evaluation') }}</h1>
+<p class="small muted">
+  {{ _('All results below are from synthetic, hash-verified fixtures with synthetic annotations — they measure the system on this data, not real-world performance. The keyword-heavy (big) and paraphrase-heavy (challenge) sets are not directly interchangeable.') }}
+</p>
+
+{% for rep in reports %}
+<div class="panel">
+  <h2 style="margin-top:0">{{ rep.title }}
+    <span class="badge">{{ rep.count }} {{ _('cases') }}</span>
+    {% if rep.sha %}<span class="badge" title="{{ rep.sha }}">sha256 {{ rep.sha[:12] }}…</span>{% endif %}
+  </h2>
+  <p class="small muted">{{ _('Generated') }} {{ rep.generated_at }} · git <code>{{ rep.commit[:12] }}</code> · {{ rep.note }}</p>
+  {% if rep.configs %}
+  <table class="data">
+    <tr>
+      <th>{{ _('Config') }}</th><th class="num">P</th><th class="num">R</th><th class="num">F1</th><th class="num">FPR</th>
+      <th class="num">R (95% CI)</th><th class="num">mod+ R</th><th>{{ _('conseq. missed') }}</th><th class="num">{{ _('rank ρ') }}</th>
+      <th class="num">LLM calls</th><th class="num">{{ _('cost') }}</th>
+    </tr>
+    {% for name, c in rep.configs.items() %}
+    {% if c.status == 'executed' %}
+    <tr>
+      <td><code>{{ name }}</code></td>
+      <td class="num">{{ c.metrics.fraud_high_critical.precision }}</td>
+      <td class="num">{{ c.metrics.fraud_high_critical.recall }}</td>
+      <td class="num">{{ c.metrics.fraud_high_critical.f1 }}</td>
+      <td class="num">{{ c.metrics.fraud_high_critical.fpr }}</td>
+      <td class="num">{{ c.metrics2.fraud_hc_recall_ci95 | join('–') }}</td>
+      <td class="num">{{ c.metrics.fraud_moderate_plus.recall }}</td>
+      <td class="num">{{ c.metrics.consequential_missed }}</td>
+      <td class="num">{{ c.metrics.ranking_spearman_vs_ideal }}</td>
+      <td class="num">{{ c.llm_calls }}{% if c.llm_routed %} ({{ c.llm_routed }} routed){% endif %}</td>
+      <td class="num">${{ c.tokens.cost_usd }}</td>
+    </tr>
+    {% else %}
+    <tr><td><code>{{ name }}</code></td><td colspan="10" class="muted small">{{ _('unavailable') }}: {{ c.reason }}</td></tr>
+    {% endif %}
+    {% endfor %}
+  </table>
+  {% if rep.stability %}
+  <p class="small muted">{{ _('Stability (subset × repeats): agreement') }} {{ rep.stability.fraud_level_agreement_across_repeats }} · {{ _('abstained calls') }} {{ rep.stability.abstained_calls }}</p>
+  {% endif %}
+  {% if rep.personalization %}
+  <p class="small muted">{{ _('Profile agreement (relevance):') }} {% for pid, p in rep.personalization.items() %}<code>{{ pid }}</code> {{ p.agreement }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% endif %}
+  <p class="small muted">{{ _('Full per-case data and paired differences:') }} <code>{{ rep.path }}</code> · {{ _('independently re-verified by') }} <code>scripts/verify_metrics.py</code></p>
+</div>
 {% else %}
-<p class="muted">No benchmark report yet. Run <code>uv run slopguard benchmark</code>.</p>
-{% endif %}
+<div class="panel"><p class="muted">{{ _('No evaluation reports found. Run') }} <code>uv run slopguard eval2</code> {{ _('or') }} <code>uv run slopguard eval2 --challenge</code>.</p></div>
+{% endfor %}
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Reading the numbers') }}</h2>
+  <ul class="plain small">
+    <li>{{ _('Deterministic-only is the precision/floor baseline: it never hides mail and needs no inference.') }}</li>
+    <li>{{ _('On paraphrase-heavy fraud (challenge set) the LLM layer adds real recall (+7/16 paired detections) at the cost of warn-level false positives, inference cost and lower repeat stability.') }}</li>
+    <li>{{ _('Sample sizes are small (18 and 16 fraud positives): confidence intervals are wide; treat single-case differences as noise.') }}</li>
+    <li>{{ _('Go/no-go accounting for the challenge set is in') }} <code>docs/VALUE_VALIDATION_DELIVERY.md</code> — {{ _('see the corrected criterion count there.') }}</li>
+  </ul>
+</div>
 {% endblock %}

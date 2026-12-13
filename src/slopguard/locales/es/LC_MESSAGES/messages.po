@@ -1,0 +1,1167 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-13 10:13+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/slopguard/templates/analyze.html:2 src/slopguard/templates/analyze.html:4
+msgid "Analyze a message"
+msgstr "Analizar un mensaje"
+
+#: src/slopguard/templates/analyze.html:7
+msgid ""
+"External inference is OFF. The assessment below is fully deterministic and runs locally — no content leaves this "
+"machine."
+msgstr ""
+"La inferencia externa está DESACTIVADA. La evaluación siguiente es totalmente determinista y se ejecuta localmente: "
+"ningún contenido sale de esta máquina."
+
+#: src/slopguard/templates/analyze.html:9
+msgid "External inference provider:"
+msgstr "Proveedor de inferencia externo:"
+
+#: src/slopguard/templates/analyze.html:10
+msgid ""
+"Real account content is never sent to the cloud unless explicitly enabled; manually pasted text is analysed with the "
+"configured provider and the transmission status is shown per result."
+msgstr ""
+"El contenido de cuentas reales nunca se envía a la nube salvo que lo active explícitamente; el texto pegado "
+"manualmente se analiza con el proveedor configurado y el estado de transmisión aparece en cada resultado."
+
+#: src/slopguard/templates/analyze.html:16
+msgid "Message text"
+msgstr "Texto del mensaje"
+
+#: src/slopguard/templates/analyze.html:17
+msgid "Paste the message text here…"
+msgstr "Pegue aquí el texto del mensaje…"
+
+#: src/slopguard/templates/analyze.html:18
+msgid "Sender (optional)"
+msgstr "Remitente (opcional)"
+
+#: src/slopguard/templates/analyze.html:20
+msgid "Subject (optional)"
+msgstr "Asunto (opcional)"
+
+#: src/slopguard/templates/analyze.html:22
+msgid "Message language (optional)"
+msgstr "Idioma del mensaje (opcional)"
+
+#: src/slopguard/templates/analyze.html:24
+msgid "auto"
+msgstr "automático"
+
+#: src/slopguard/templates/analyze.html:27 src/slopguard/templates/base.html:18
+msgid "Analyze"
+msgstr "Analizar"
+
+#: src/slopguard/templates/analyze_result.html:2 src/slopguard/templates/analyze_result.html:4
+msgid "Analysis result"
+msgstr "Resultado del análisis"
+
+#: src/slopguard/templates/analyze_result.html:8 src/slopguard/templates/message.html:14
+#: src/slopguard/templates/queue.html:53
+msgid "Fraud risk"
+msgstr "Riesgo de fraude"
+
+#: src/slopguard/templates/analyze_result.html:9 src/slopguard/templates/message.html:15
+#: src/slopguard/templates/messages.html:24 src/slopguard/templates/queue.html:54
+msgid "Importance"
+msgstr "Importancia"
+
+#: src/slopguard/templates/analyze_result.html:10 src/slopguard/templates/message.html:16
+#: src/slopguard/templates/queue.html:55
+msgid "Relevance"
+msgstr "Relevancia"
+
+#: src/slopguard/templates/analyze_result.html:11 src/slopguard/templates/message.html:17
+#: src/slopguard/templates/queue.html:56
+msgid "Quality"
+msgstr "Calidad"
+
+#: src/slopguard/templates/analyze_result.html:12 src/slopguard/templates/message.html:19
+#: src/slopguard/templates/queue.html:57
+msgid "Proposed action"
+msgstr "Acción propuesta"
+
+#: src/slopguard/templates/analyze_result.html:13 src/slopguard/templates/message.html:21
+#: src/slopguard/templates/queue.html:59
+msgid "Cloud transmission"
+msgstr "Transmisión a la nube"
+
+#: src/slopguard/templates/analyze_result.html:15 src/slopguard/templates/message.html:23
+#: src/slopguard/templates/queue.html:62
+msgid "Why"
+msgstr "Motivo"
+
+#: src/slopguard/templates/analyze_result.html:17
+msgid "Open in queue"
+msgstr "Abrir en la cola"
+
+#: src/slopguard/templates/analyze_result.html:18
+msgid "Analyze another"
+msgstr "Analizar otro"
+
+#: src/slopguard/templates/base.html:6
+msgid "SlopGuard"
+msgstr "SlopGuard"
+
+#: src/slopguard/templates/base.html:11
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+#: src/slopguard/templates/base.html:15
+msgid "Primary"
+msgstr "Principal"
+
+#: src/slopguard/templates/base.html:16
+msgid "Queue"
+msgstr "Cola"
+
+#: src/slopguard/templates/base.html:17 src/slopguard/templates/messages.html:2 src/slopguard/templates/messages.html:5
+msgid "All messages"
+msgstr "Todos los mensajes"
+
+#: src/slopguard/templates/base.html:19 src/slopguard/templates/demo.html:2
+msgid "Demo"
+msgstr "Demo"
+
+#: src/slopguard/templates/base.html:20 src/slopguard/templates/evaluation.html:2 src/slopguard/templates/evaluation.html:4
+msgid "Evaluation"
+msgstr "Evaluación"
+
+#: src/slopguard/templates/base.html:21 src/slopguard/templates/insights.html:2 src/slopguard/templates/insights.html:4
+msgid "Insights"
+msgstr "Métricas"
+
+#: src/slopguard/templates/base.html:22 src/slopguard/templates/settings.html:2 src/slopguard/templates/settings.html:4
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/slopguard/templates/base.html:25
+msgid "Protection mode and kill switch"
+msgstr "Modo de protección y corte de emergencia"
+
+#: src/slopguard/templates/base.html:28 src/slopguard/templates/settings.html:64
+msgid "Language"
+msgstr "Idioma"
+
+#: src/slopguard/templates/base.html:32 src/slopguard/templates/settings.html:64
+msgid "Theme"
+msgstr "Tema"
+
+#: src/slopguard/templates/base.html:34
+msgid "Light"
+msgstr "Claro"
+
+#: src/slopguard/templates/base.html:34
+msgid "Dark"
+msgstr "Oscuro"
+
+#: src/slopguard/templates/base.html:37
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+#: src/slopguard/templates/demo.html:6
+msgid "Demo — one synthetic inbox, three processing modes"
+msgstr "Demo: una bandeja sintética, tres modos de procesamiento"
+
+#: src/slopguard/templates/demo.html:9
+msgid "Synthetic demo."
+msgstr "Demo sintética."
+
+#: src/slopguard/templates/demo.html:10
+msgid "10 synthetic messages from"
+msgstr "10 mensajes sintéticos de"
+
+#: src/slopguard/templates/demo.html:10
+msgid ""
+"No OAuth credentials, no live inbox data, no real personal content. The deterministic column is always computed live "
+"on this machine."
+msgstr ""
+"Sin credenciales OAuth, sin datos reales de bandeja, sin contenido personal real. La columna determinista siempre se "
+"calcula en vivo en esta máquina."
+
+#: src/slopguard/templates/demo.html:14
+msgid "Profile:"
+msgstr "Perfil:"
+
+#: src/slopguard/templates/demo.html:22
+msgid "Offline replay — LLM columns are prerecorded and labelled"
+msgstr "Reproducción offline: las columnas LLM están pregrabadas y etiquetadas"
+
+#: src/slopguard/templates/demo.html:23
+msgid "Live inference — real API calls for the two LLM columns (synthetic content only)"
+msgstr "Inferencia en vivo: llamadas API reales para las dos columnas LLM (solo contenido sintético)"
+
+#: src/slopguard/templates/demo.html:25
+msgid "Run comparison as"
+msgstr "Ejecutar comparación como"
+
+#: src/slopguard/templates/error.html:2
+msgid "Error"
+msgstr "Error"
+
+#: src/slopguard/templates/error.html:5
+msgid "Back to the queue"
+msgstr "Volver a la cola"
+
+#: src/slopguard/templates/evaluation.html:6
+msgid ""
+"All results below are from synthetic, hash-verified fixtures with synthetic annotations — they measure the system on "
+"this data, not real-world performance. The keyword-heavy (big) and paraphrase-heavy (challenge) sets are not directly"
+" interchangeable."
+msgstr ""
+"Todos los resultados de abajo provienen de fixtures sintéticos verificados por hash con anotaciones sintéticas: miden"
+" el sistema sobre estos datos, no el rendimiento en el mundo real. Los conjuntos con muchas palabras clave (big) y "
+"con muchas paráfrasis (challenge) no son directamente intercambiables."
+
+#: src/slopguard/templates/evaluation.html:12
+msgid "cases"
+msgstr "casos"
+
+#: src/slopguard/templates/evaluation.html:15
+msgid "Generated"
+msgstr "Generado"
+
+#: src/slopguard/templates/evaluation.html:19
+msgid "Config"
+msgstr "Config"
+
+#: src/slopguard/templates/evaluation.html:20
+msgid "conseq. missed"
+msgstr "consec. omitidos"
+
+#: src/slopguard/templates/evaluation.html:20
+msgid "rank ρ"
+msgstr "rango ρ"
+
+#: src/slopguard/templates/evaluation.html:21
+msgid "cost"
+msgstr "coste"
+
+#: src/slopguard/templates/evaluation.html:39
+msgid "unavailable"
+msgstr "no disponible"
+
+#: src/slopguard/templates/evaluation.html:44
+msgid "Stability (subset × repeats): agreement"
+msgstr "Estabilidad (subconjunto × repeticiones): acuerdo"
+
+#: src/slopguard/templates/evaluation.html:44
+msgid "abstained calls"
+msgstr "llamadas abstentas"
+
+#: src/slopguard/templates/evaluation.html:47
+msgid "Profile agreement (relevance):"
+msgstr "Acuerdo entre perfiles (relevancia):"
+
+#: src/slopguard/templates/evaluation.html:50
+msgid "Full per-case data and paired differences:"
+msgstr "Datos completos por caso y diferencias pareadas:"
+
+#: src/slopguard/templates/evaluation.html:50
+msgid "independently re-verified by"
+msgstr "verificado de forma independiente por"
+
+#: src/slopguard/templates/evaluation.html:53
+msgid "No evaluation reports found. Run"
+msgstr "No se encontraron informes de evaluación. Ejecute"
+
+#: src/slopguard/templates/evaluation.html:53
+msgid "or"
+msgstr "o"
+
+#: src/slopguard/templates/evaluation.html:57
+msgid "Reading the numbers"
+msgstr "Cómo leer los números"
+
+#: src/slopguard/templates/evaluation.html:59
+msgid "Deterministic-only is the precision/floor baseline: it never hides mail and needs no inference."
+msgstr "Solo determinista es la línea base de precisión: nunca oculta correos y no necesita inferencia."
+
+#: src/slopguard/templates/evaluation.html:60
+msgid ""
+"On paraphrase-heavy fraud (challenge set) the LLM layer adds real recall (+7/16 paired detections) at the cost of "
+"warn-level false positives, inference cost and lower repeat stability."
+msgstr ""
+"En el fraude con paráfrasis (conjunto challenge), la capa LLM aporta recall real (+7/16 detecciones pareadas) a costa"
+" de falsos positivos de advertencia, coste de inferencia y menor estabilidad entre repeticiones."
+
+#: src/slopguard/templates/evaluation.html:61
+msgid ""
+"Sample sizes are small (18 and 16 fraud positives): confidence intervals are wide; treat single-case differences as "
+"noise."
+msgstr ""
+"Los tamaños de muestra son pequeños (18 y 16 positivos de fraude): los intervalos de confianza son amplios; trate las"
+" diferencias de casos individuales como ruido."
+
+#: src/slopguard/templates/evaluation.html:62
+msgid "Go/no-go accounting for the challenge set is in"
+msgstr "El balance go/no-go del conjunto challenge está en"
+
+#: src/slopguard/templates/evaluation.html:62
+msgid "see the corrected criterion count there."
+msgstr "allí, con el recuento de criterios corregido."
+
+#: src/slopguard/templates/insights.html:5
+msgid ""
+"All values are computed from the local database at request time. Measured values only — self-reported feedback is "
+"labelled as such."
+msgstr ""
+"Todos los valores se calculan desde la base de datos local en el momento de la solicitud. Solo valores medidos; el "
+"feedback autoinformado aparece etiquetado como tal."
+
+#: src/slopguard/templates/insights.html:8
+msgid "Volume"
+msgstr "Volumen"
+
+#: src/slopguard/templates/insights.html:10
+msgid "messages analyzed"
+msgstr "mensajes analizados"
+
+#: src/slopguard/templates/insights.html:11
+msgid "assessments"
+msgstr "evaluaciones"
+
+#: src/slopguard/templates/insights.html:12
+msgid "policy decisions"
+msgstr "decisiones de política"
+
+#: src/slopguard/templates/insights.html:13
+msgid "actions executed (observe-only: must be 0)"
+msgstr "acciones ejecutadas (solo observación: debe ser 0)"
+
+#: src/slopguard/templates/insights.html:14
+msgid "feedback entries"
+msgstr "entradas de feedback"
+
+#: src/slopguard/templates/insights.html:20
+msgid "Fraud-risk distribution"
+msgstr "Distribución del riesgo de fraude"
+
+#: src/slopguard/templates/insights.html:22
+msgid "Level"
+msgstr "Nivel"
+
+#: src/slopguard/templates/insights.html:22
+msgid "Count"
+msgstr "Cantidad"
+
+#: src/slopguard/templates/insights.html:29
+msgid "Product metrics (from your feedback)"
+msgstr "Métricas del producto (de su feedback)"
+
+#: src/slopguard/templates/insights.html:32
+msgid "Correction rate"
+msgstr "Tasa de correcciones"
+
+#: src/slopguard/templates/insights.html:33
+msgid "Useful msgs correctly prioritized"
+msgstr "Mensajes útiles priorizados correctamente"
+
+#: src/slopguard/templates/insights.html:34
+msgid "Important msgs deprioritized"
+msgstr "Mensajes importantes relegados"
+
+#: src/slopguard/templates/insights.html:35
+msgid "Irrelevant msgs identified"
+msgstr "Mensajes irrelevantes identificados"
+
+#: src/slopguard/templates/insights.html:36
+msgid "Ranking rating (mean, n)"
+msgstr "Valoración del orden (media, n)"
+
+#: src/slopguard/templates/insights.html:37
+msgid "Explanation helpful rate"
+msgstr "Tasa de utilidad de las explicaciones"
+
+#: src/slopguard/templates/insights.html:38
+msgid "Relevance agreement"
+msgstr "Acuerdo de relevancia"
+
+#: src/slopguard/templates/insights.html:39
+msgid "Time per message"
+msgstr "Tiempo por mensaje"
+
+#: src/slopguard/templates/insights.html:40
+msgid "Inference calls / cost"
+msgstr "Llamadas de inferencia / coste"
+
+#: src/slopguard/templates/insights.html:41
+msgid "Inference latency (avg)"
+msgstr "Latencia de inferencia (media)"
+
+#: src/slopguard/templates/insights.html:44
+msgid "No feedback yet. Rate messages on their detail page to populate these metrics."
+msgstr "Aún no hay feedback. Valora los mensajes en su página de detalle para completar estas métricas."
+
+#: src/slopguard/templates/login.html:2 src/slopguard/templates/login.html:4 src/slopguard/templates/login.html:10
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+#: src/slopguard/templates/login.html:5
+msgid "SlopGuard is a local, authenticated app. Enter the API token to continue. Get it with"
+msgstr "SlopGuard es una app local y autenticada. Introduzca el token de API para continuar. Consígalo con"
+
+#: src/slopguard/templates/login.html:5
+msgid "(or set"
+msgstr "(o configure"
+
+#: src/slopguard/templates/login.html:5
+msgid ")."
+msgstr ")."
+
+#: src/slopguard/templates/login.html:8 src/slopguard/templates/login.html:9
+msgid "API token"
+msgstr "Token de API"
+
+#: src/slopguard/templates/message.html:2 src/slopguard/templates/messages.html:24
+msgid "Message"
+msgstr "Mensaje"
+
+#: src/slopguard/templates/message.html:6 src/slopguard/templates/messages.html:27 src/slopguard/templates/queue.html:32
+#: src/slopguard/templates/queue.html:48
+msgid "(no subject)"
+msgstr "(sin asunto)"
+
+#: src/slopguard/templates/message.html:10
+msgid "Assessment"
+msgstr "Evaluación"
+
+#: src/slopguard/templates/message.html:12 src/slopguard/templates/queue.html:50
+msgid "From"
+msgstr "De"
+
+#: src/slopguard/templates/message.html:12 src/slopguard/templates/queue.html:50
+msgid "unknown"
+msgstr "desconocido"
+
+#: src/slopguard/templates/message.html:13 src/slopguard/templates/queue.html:52
+msgid "Channel"
+msgstr "Canal"
+
+#: src/slopguard/templates/message.html:18
+msgid "Origin"
+msgstr "Origen"
+
+#: src/slopguard/templates/message.html:20 src/slopguard/templates/messages.html:24 src/slopguard/templates/queue.html:58
+msgid "Processing"
+msgstr "Procesamiento"
+
+#: src/slopguard/templates/message.html:20 src/slopguard/templates/queue.html:35 src/slopguard/templates/queue.html:58
+msgid "AI-assisted"
+msgstr "asistido por IA"
+
+#: src/slopguard/templates/message.html:20
+msgid "Deterministic (local)"
+msgstr "Determinista (local)"
+
+#: src/slopguard/labels.py:96 src/slopguard/templates/message.html:24 src/slopguard/templates/queue.html:60
+msgid "Verify before acting"
+msgstr "Verificar antes de actuar"
+
+#: src/slopguard/templates/message.html:25 src/slopguard/templates/queue.html:63
+msgid "Signals"
+msgstr "Señales"
+
+#: src/slopguard/templates/message.html:26
+msgid "No deterministic signals fired."
+msgstr "No se activó ninguna señal determinista."
+
+#: src/slopguard/templates/message.html:27
+msgid "Limitations"
+msgstr "Limitaciones"
+
+#: src/slopguard/templates/message.html:31
+msgid "Original message"
+msgstr "Mensaje original"
+
+#: src/slopguard/templates/message.html:32
+msgid "Original content is never modified or translated."
+msgstr "El contenido original nunca se modifica ni se traduce."
+
+#: src/slopguard/templates/message.html:33
+msgid "(empty body)"
+msgstr "(cuerpo vacío)"
+
+#: src/slopguard/templates/message.html:34
+msgid "URLs"
+msgstr "URL"
+
+#: src/slopguard/templates/message.html:39
+msgid "Feedback"
+msgstr "Feedback"
+
+#: src/slopguard/templates/message.html:42
+msgid "Mark this message as"
+msgstr "Marcar este mensaje como"
+
+#: src/slopguard/templates/message.html:48
+msgid "Note (optional)"
+msgstr "Nota (opcional)"
+
+#: src/slopguard/templates/message.html:49
+msgid "optional note"
+msgstr "nota opcional"
+
+#: src/slopguard/templates/message.html:51
+msgid "Optional ratings"
+msgstr "Valoraciones opcionales"
+
+#: src/slopguard/templates/message.html:53
+msgid "relevance"
+msgstr "relevancia"
+
+#: src/slopguard/templates/message.html:53 src/slopguard/templates/message.html:54 src/slopguard/templates/message.html:55
+msgid "right"
+msgstr "correcta"
+
+#: src/slopguard/templates/message.html:53 src/slopguard/templates/message.html:54 src/slopguard/templates/message.html:55
+msgid "wrong"
+msgstr "incorrecta"
+
+#: src/slopguard/templates/message.html:54
+msgid "importance"
+msgstr "importancia"
+
+#: src/slopguard/templates/message.html:55
+msgid "fraud"
+msgstr "fraude"
+
+#: src/slopguard/templates/message.html:56 src/slopguard/templates/message.html:64
+msgid "ranking"
+msgstr "orden"
+
+#: src/slopguard/templates/message.html:57
+msgid "explanation"
+msgstr "explicación"
+
+#: src/slopguard/templates/message.html:57
+msgid "helpful"
+msgstr "útil"
+
+#: src/slopguard/templates/message.html:57
+msgid "not helpful"
+msgstr "no útil"
+
+#: src/slopguard/templates/message.html:58
+msgid "seconds spent"
+msgstr "segundos"
+
+#: src/slopguard/templates/message.html:61
+msgid "Record feedback"
+msgstr "Guardar feedback"
+
+#: src/slopguard/templates/message.html:68
+msgid "Message not found."
+msgstr "Mensaje no encontrado."
+
+#: src/slopguard/templates/messages.html:6
+msgid "total"
+msgstr "total"
+
+#: src/slopguard/templates/messages.html:10 src/slopguard/templates/queue.html:13
+msgid "Search sender or subject…"
+msgstr "Buscar remitente o asunto…"
+
+#: src/slopguard/templates/messages.html:10 src/slopguard/templates/queue.html:13
+msgid "Search messages"
+msgstr "Buscar mensajes"
+
+#: src/slopguard/templates/messages.html:12
+msgid "Any risk"
+msgstr "Cualquier riesgo"
+
+#: src/slopguard/templates/messages.html:16
+msgid "Newest first"
+msgstr "Más recientes primero"
+
+#: src/slopguard/templates/messages.html:17
+msgid "Oldest first"
+msgstr "Más antiguos primero"
+
+#: src/slopguard/templates/messages.html:18
+msgid "Highest risk first"
+msgstr "Mayor riesgo primero"
+
+#: src/slopguard/templates/messages.html:20
+msgid "Apply"
+msgstr "Aplicar"
+
+#: src/slopguard/templates/messages.html:24
+msgid "Sender"
+msgstr "Remitente"
+
+#: src/slopguard/templates/messages.html:24
+msgid "Risk"
+msgstr "Riesgo"
+
+#: src/slopguard/templates/messages.html:24
+msgid "Action"
+msgstr "Acción"
+
+#: src/slopguard/templates/messages.html:24 src/slopguard/templates/queue.html:51
+msgid "Received"
+msgstr "Recibido"
+
+#: src/slopguard/templates/messages.html:32
+msgid "AI"
+msgstr "IA"
+
+#: src/slopguard/templates/messages.html:32
+msgid "det."
+msgstr "det."
+
+#: src/slopguard/templates/messages.html:36
+msgid "No messages match. Messages are never hidden by category filters — use the queue tabs for grouped views."
+msgstr ""
+"Ningún mensaje coincide. Los mensajes nunca se ocultan por los filtros de categoría: use las pestañas de la cola para"
+" las vistas agrupadas."
+
+#: src/slopguard/templates/queue.html:2
+msgid "Attention queue"
+msgstr "Cola de atención"
+
+#: src/slopguard/templates/queue.html:6
+msgid "What deserves your attention right now?"
+msgstr "¿Qué merece su atención ahora mismo?"
+
+#: src/slopguard/templates/queue.html:7
+msgid "to review"
+msgstr "por revisar"
+
+#: src/slopguard/templates/queue.html:7
+msgid "security risk"
+msgstr "riesgo de seguridad"
+
+#: src/slopguard/templates/queue.html:7
+msgid "low priority"
+msgstr "prioridad baja"
+
+#: src/slopguard/templates/queue.html:7
+msgid "uncertain"
+msgstr "incierto"
+
+#: src/slopguard/templates/queue.html:9
+msgid ""
+"Every row shows why, and whether the decision was deterministic (local) or AI-assisted. Nothing is hidden without a "
+"reason."
+msgstr "Cada fila muestra por qué y si la decisión fue determinista (local) o asistida por IA. Nada se oculta sin un motivo."
+
+#: src/slopguard/templates/queue.html:14
+msgid "Search"
+msgstr "Buscar"
+
+#: src/slopguard/templates/queue.html:16
+msgid "Categories"
+msgstr "Categorías"
+
+#: src/slopguard/templates/queue.html:17
+msgid "All"
+msgstr "Todos"
+
+#: src/slopguard/templates/queue.html:17
+msgid "Attention"
+msgstr "Atención"
+
+#: src/slopguard/templates/queue.html:17
+msgid "Security"
+msgstr "Seguridad"
+
+#: src/slopguard/templates/queue.html:17
+msgid "Low priority"
+msgstr "Prioridad baja"
+
+#: src/slopguard/templates/queue.html:17
+msgid "Uncertain"
+msgstr "Incierto"
+
+#: src/slopguard/templates/queue.html:24
+msgid "Messages"
+msgstr "Mensajes"
+
+#: src/slopguard/templates/queue.html:29
+msgid "unknown sender"
+msgstr "remitente desconocido"
+
+#: src/slopguard/templates/queue.html:35
+msgid "deterministic"
+msgstr "determinista"
+
+#: src/slopguard/templates/queue.html:36
+msgid "cloud: sent (redacted)"
+msgstr "nube: enviado (redactado)"
+
+#: src/slopguard/templates/queue.html:36
+msgid "cloud: blocked"
+msgstr "nube: bloqueado"
+
+#: src/slopguard/templates/queue.html:41
+msgid "No messages in this category yet. Run a synthetic scan from Settings or analyze a message manually."
+msgstr "Aún no hay mensajes en esta categoría. Lance un escaneo sintético desde Ajustes o analice un mensaje manualmente."
+
+#: src/slopguard/templates/queue.html:58
+msgid "Deterministic (local, no LLM call)"
+msgstr "Determinista (local, sin llamada LLM)"
+
+#: src/slopguard/templates/queue.html:64
+msgid "Limitations:"
+msgstr "Limitaciones:"
+
+#: src/slopguard/templates/queue.html:65
+msgid "Open full message"
+msgstr "Abrir mensaje completo"
+
+#: src/slopguard/templates/queue.html:67
+msgid "Select a message to inspect its assessment, evidence and proposed action."
+msgstr "Seleccione un mensaje para inspeccionar su evaluación, evidencias y acción propuesta."
+
+#: src/slopguard/templates/settings.html:7
+msgid "Security & protection"
+msgstr "Seguridad y protección"
+
+#: src/slopguard/templates/settings.html:9 src/slopguard/templates/settings.html:17
+msgid "Protection mode"
+msgstr "Modo de protección"
+
+#: src/slopguard/templates/settings.html:10
+msgid "Kill switch"
+msgstr "Corte de emergencia"
+
+#: src/slopguard/templates/settings.html:10
+msgid "ON — no action is ever executed"
+msgstr "ACTIVADO: no se ejecuta ninguna acción"
+
+#: src/slopguard/labels.py:108 src/slopguard/templates/settings.html:10
+msgid "OFF"
+msgstr "DESACTIVADO"
+
+#: src/slopguard/templates/settings.html:11
+msgid "Inference provider"
+msgstr "Proveedor de inferencia"
+
+#: src/slopguard/templates/settings.html:12
+msgid "Cloud content gate"
+msgstr "Control de contenido en la nube"
+
+#: src/slopguard/templates/settings.html:12
+msgid ""
+"Real account content is never sent to a cloud model unless SLOGUARD_ALLOW_CLOUD_REAL_CONTENT is set. Per-message "
+"status is recorded as"
+msgstr ""
+"El contenido de cuentas reales nunca se envía a un modelo en la nube salvo que SLOGUARD_ALLOW_CLOUD_REAL_CONTENT esté"
+" definido. El estado por mensaje se registra como"
+
+#: src/slopguard/templates/settings.html:13
+msgid "Local API auth"
+msgstr "Autenticación de la API local"
+
+#: src/slopguard/templates/settings.html:13
+msgid "ON by default (bearer token or browser sign-in). Token:"
+msgstr "ACTIVA por defecto (token bearer o inicio de sesión en el navegador). Token:"
+
+#: src/slopguard/templates/settings.html:23
+msgid "Save protection mode"
+msgstr "Guardar modo de protección"
+
+#: src/slopguard/templates/settings.html:28
+msgid "Relevance profile"
+msgstr "Perfil de relevancia"
+
+#: src/slopguard/templates/settings.html:29
+msgid "Profiles drive personalized relevance only — fraud handling never depends on the profile."
+msgstr "Los perfiles solo impulsan la relevancia personalizada; el tratamiento del fraude nunca depende del perfil."
+
+#: src/slopguard/templates/settings.html:38
+msgid "Role"
+msgstr "Rol"
+
+#: src/slopguard/templates/settings.html:39
+msgid "Objectives"
+msgstr "Objetivos"
+
+#: src/slopguard/templates/settings.html:40
+msgid "Interests"
+msgstr "Intereses"
+
+#: src/slopguard/templates/settings.html:41
+msgid "Irrelevant topics"
+msgstr "Temas irrelevantes"
+
+#: src/slopguard/templates/settings.html:42
+msgid "Trusted relationships"
+msgstr "Relaciones de confianza"
+
+#: src/slopguard/templates/settings.html:48
+msgid "Gmail pilot connection"
+msgstr "Conexión piloto de Gmail"
+
+#: src/slopguard/templates/settings.html:50
+msgid "Status"
+msgstr "Estado"
+
+#: src/slopguard/templates/settings.html:50
+msgid "connected (read-only)"
+msgstr "conectado (solo lectura)"
+
+#: src/slopguard/templates/settings.html:50
+msgid "not connected"
+msgstr "no conectado"
+
+#: src/slopguard/templates/settings.html:51
+msgid "OAuth scope"
+msgstr "Alcance OAuth"
+
+#: src/slopguard/templates/settings.html:51
+msgid "read-only; no send/delete/modify"
+msgstr "solo lectura; sin enviar, borrar ni modificar"
+
+#: src/slopguard/templates/settings.html:52
+msgid "Token storage"
+msgstr "Almacenamiento del token"
+
+#: src/slopguard/templates/settings.html:52
+msgid "—"
+msgstr "—"
+
+#: src/slopguard/templates/settings.html:53
+msgid "Synced up to historyId"
+msgstr "Sincronizado hasta historyId"
+
+#: src/slopguard/templates/settings.html:55
+msgid "Connect:"
+msgstr "Conectar:"
+
+#: src/slopguard/templates/settings.html:55
+msgid "then"
+msgstr "después"
+
+#: src/slopguard/templates/settings.html:57
+msgid "Disconnect and delete local data:"
+msgstr "Desconectar y borrar los datos locales:"
+
+#: src/slopguard/templates/settings.html:57
+msgid "delete everything:"
+msgstr "borrar todo:"
+
+#: src/slopguard/templates/settings.html:58
+msgid "See docs/PILOT.md. No live account has been accessed."
+msgstr "Consulte docs/PILOT.md. No se ha accedido a ninguna cuenta real."
+
+#: src/slopguard/templates/settings.html:62
+msgid "Appearance & language"
+msgstr "Apariencia e idioma"
+
+#: src/slopguard/templates/settings.html:63
+msgid "Also adjustable from the header. Stored locally in a cookie and your preferences."
+msgstr "También ajustable desde el encabezado. Se guarda localmente en una cookie y en sus preferencias."
+
+#: src/slopguard/templates/settings.html:68
+msgid "Data & retention"
+msgstr "Datos y retención"
+
+#: src/slopguard/templates/settings.html:70
+msgid "Retention"
+msgstr "Retención"
+
+#: src/slopguard/templates/settings.html:70
+msgid "default"
+msgstr "predeterminado"
+
+#: src/slopguard/templates/settings.html:70
+msgid "days"
+msgstr "días"
+
+#: src/slopguard/templates/settings.html:71
+msgid "Local database"
+msgstr "Base de datos local"
+
+#: src/slopguard/templates/settings.html:73
+msgid ""
+"Raw message bodies are stored only when body storage is enabled; audit logs never contain bodies. Delete everything "
+"with"
+msgstr ""
+"Los cuerpos de mensaje en bruto solo se almacenan cuando el almacenamiento de texto está activado; los registros de "
+"auditoría nunca contienen cuerpos. Borrar todo con"
+
+#: src/slopguard/templates/settings.html:78
+msgid "Preference proposals from your feedback"
+msgstr "Propuestas de preferencias a partir de su feedback"
+
+#: src/slopguard/templates/settings.html:80
+msgid "Suggestion"
+msgstr "Sugerencia"
+
+#: src/slopguard/templates/settings.html:80
+msgid "Reason"
+msgstr "Motivo"
+
+#: src/slopguard/templates/settings.html:86
+msgid "Accept"
+msgstr "Aceptar"
+
+#: src/slopguard/templates/settings.html:87
+msgid "Reject"
+msgstr "Rechazar"
+
+#: src/slopguard/labels.py:15
+msgid "No risk indicators found"
+msgstr "No se encontraron indicadores de riesgo"
+
+#: src/slopguard/labels.py:16
+msgid "Low concern"
+msgstr "Preocupación baja"
+
+#: src/slopguard/labels.py:17
+msgid "Moderate concern"
+msgstr "Preocupación moderada"
+
+#: src/slopguard/labels.py:18
+msgid "High concern"
+msgstr "Preocupación alta"
+
+#: src/slopguard/labels.py:19
+msgid "Critical concern"
+msgstr "Preocupación crítica"
+
+#: src/slopguard/labels.py:20
+msgid "Insufficient information"
+msgstr "Información insuficiente"
+
+#: src/slopguard/labels.py:24
+msgid "Deliver normally"
+msgstr "Entregar normalmente"
+
+#: src/slopguard/labels.py:25
+msgid "Deliver with warning"
+msgstr "Entregar con advertencia"
+
+#: src/slopguard/labels.py:26
+msgid "Add label"
+msgstr "Añadir etiqueta"
+
+#: src/slopguard/labels.py:27
+msgid "Archive"
+msgstr "Archivar"
+
+#: src/slopguard/labels.py:28
+msgid "Move to low priority"
+msgstr "Mover a prioridad baja"
+
+#: src/slopguard/labels.py:29
+msgid "Mark as read"
+msgstr "Marcar como leído"
+
+#: src/slopguard/labels.py:30
+msgid "Quarantine"
+msgstr "Cuarentena"
+
+#: src/slopguard/labels.py:31
+msgid "Block sender"
+msgstr "Bloquear remitente"
+
+#: src/slopguard/labels.py:32
+msgid "Flag for review"
+msgstr "Marcar para revisión"
+
+#: src/slopguard/labels.py:36
+msgid "Ordinary"
+msgstr "Ordinario"
+
+#: src/slopguard/labels.py:37
+msgid "Potentially important"
+msgstr "Potencialmente importante"
+
+#: src/slopguard/labels.py:38
+msgid "Consequential"
+msgstr "Trascendente"
+
+#: src/slopguard/labels.py:39 src/slopguard/labels.py:46 src/slopguard/labels.py:54
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: src/slopguard/labels.py:43
+msgid "High"
+msgstr "Alta"
+
+#: src/slopguard/labels.py:44
+msgid "Medium"
+msgstr "Media"
+
+#: src/slopguard/labels.py:45
+msgid "Low"
+msgstr "Baja"
+
+#: src/slopguard/labels.py:50
+msgid "Substantive"
+msgstr "Sustancioso"
+
+#: src/slopguard/labels.py:51
+msgid "Generic"
+msgstr "Genérico"
+
+#: src/slopguard/labels.py:52
+msgid "Templated"
+msgstr "Plantilla"
+
+#: src/slopguard/labels.py:53
+msgid "Low information"
+msgstr "Poca información"
+
+#: src/slopguard/labels.py:58
+msgid "Unknown origin"
+msgstr "Origen desconocido"
+
+#: src/slopguard/labels.py:59
+msgid "Verified AI-generated"
+msgstr "Verificado: generado por IA"
+
+#: src/slopguard/labels.py:60
+msgid "Verified human"
+msgstr "Verificado: humano"
+
+#: src/slopguard/labels.py:61
+msgid "AI indicators present"
+msgstr "Indicadores de IA presentes"
+
+#: src/slopguard/labels.py:62
+msgid "Weak AI indicators"
+msgstr "Indicadores de IA débiles"
+
+#: src/slopguard/labels.py:66
+msgid "Sent to cloud (redacted)"
+msgstr "Enviado a la nube (redactado)"
+
+#: src/slopguard/labels.py:67
+msgid "Blocked by policy (local only)"
+msgstr "Bloqueado por política (solo local)"
+
+#: src/slopguard/labels.py:68
+msgid "Not sent (local only)"
+msgstr "No enviado (solo local)"
+
+#: src/slopguard/labels.py:72
+msgid "Correct assessment"
+msgstr "Evaluación correcta"
+
+#: src/slopguard/labels.py:73
+msgid "Incorrect assessment"
+msgstr "Evaluación incorrecta"
+
+#: src/slopguard/labels.py:74
+msgid "Important"
+msgstr "Importante"
+
+#: src/slopguard/labels.py:75
+msgid "Unwanted"
+msgstr "No deseado"
+
+#: src/slopguard/labels.py:76
+msgid "Trusted sender"
+msgstr "Remitente de confianza"
+
+#: src/slopguard/labels.py:77
+msgid "Suspicious sender"
+msgstr "Remitente sospechoso"
+
+#: src/slopguard/labels.py:78
+msgid "Never filter this sender"
+msgstr "No filtrar nunca a este remitente"
+
+#: src/slopguard/labels.py:79
+msgid "Always review"
+msgstr "Revisar siempre"
+
+#: src/slopguard/labels.py:80
+msgid "False warning"
+msgstr "Falsa alarma"
+
+#: src/slopguard/labels.py:84
+msgid "observe-only"
+msgstr "solo observación"
+
+#: src/slopguard/labels.py:85
+msgid "balanced"
+msgstr "equilibrado"
+
+#: src/slopguard/labels.py:86
+msgid "attention shield"
+msgstr "escudo de atención"
+
+#: src/slopguard/labels.py:87
+msgid "scam shield"
+msgstr "escudo antifraude"
+
+#: src/slopguard/labels.py:88
+msgid "family shield"
+msgstr "escudo familiar"
+
+#: src/slopguard/labels.py:89
+msgid "custom"
+msgstr "personalizado"
+
+#: src/slopguard/labels.py:93 src/slopguard/labels.py:103
+msgid "Critical fraud indicators"
+msgstr "Indicadores críticos de fraude"
+
+#: src/slopguard/labels.py:94
+msgid "High fraud indicators"
+msgstr "Indicadores altos de fraude"
+
+#: src/slopguard/labels.py:95
+msgid "Warn and verify before acting"
+msgstr "Advertir y verificar antes de actuar"
+
+#: src/slopguard/labels.py:97
+msgid "Consequential message preserved (never hidden)"
+msgstr "Mensaje trascendente conservado (nunca oculto)"
+
+#: src/slopguard/labels.py:98
+msgid "No risk indicators; deliver normally"
+msgstr "Sin indicadores de riesgo; entregar normalmente"
+
+#: src/slopguard/labels.py:99
+msgid "Unwanted outreach"
+msgstr "Contacto no deseado"
+
+#: src/slopguard/labels.py:100
+msgid "Templated/generic quality"
+msgstr "Calidad de plantilla/genérica"
+
+#: src/slopguard/labels.py:101
+msgid "Low information content"
+msgstr "Poco contenido informativo"
+
+#: src/slopguard/labels.py:102
+msgid "Low personal relevance"
+msgstr "Baja relevancia personal"
+
+#: src/slopguard/labels.py:106
+msgid "kill"
+msgstr "corte"
+
+#: src/slopguard/labels.py:107
+msgid "ON"
+msgstr "ACTIVADO"
+
+#: src/slopguard/labels.py:109
+msgid "Invalid token."
+msgstr "Token no válido."
+

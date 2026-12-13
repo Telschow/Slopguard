@@ -56,3 +56,9 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[dependency-groups]
+dev = [
+    "babel>=2.19.0",
+    "playwright>=1.66.0",
+]

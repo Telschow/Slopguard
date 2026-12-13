@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ _('All messages') }} — SlopGuard{% endblock %}
+{% block content %}
+<div class="queue-head">
+  <h1>{{ _('All messages') }}</h1>
+  <span class="counts">{{ items | length }} {{ _('total') }}</span>
+</div>
+<div class="queue-toolbar">
+  <form method="get" action="/messages" style="display:flex;gap:8px;flex:1;min-width:200px">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search sender or subject…') }}" aria-label="{{ _('Search messages') }}">
+    <select name="risk" style="width:auto;margin:0">
+      <option value="" {% if not risk %}selected{% endif %}>{{ _('Any risk') }}</option>
+      {% for r in ['critical','high','moderate','low','no_identified_risk_indicators'] %}<option value="{{ r }}" {% if risk == r %}selected{% endif %}>{{ r | fraud_label }}</option>{% endfor %}
+    </select>
+    <select name="sort" style="width:auto;margin:0">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>{{ _('Newest first') }}</option>
+      <option value="old" {% if sort == 'old' %}selected{% endif %}>{{ _('Oldest first') }}</option>
+      <option value="risk" {% if sort == 'risk' %}selected{% endif %}>{{ _('Highest risk first') }}</option>
+    </select>
+    <button type="submit" class="secondary">{{ _('Apply') }}</button>
+  </form>
+</div>
+<table class="data">
+  <tr><th>{{ _('Message') }}</th><th>{{ _('Sender') }}</th><th>{{ _('Risk') }}</th><th>{{ _('Importance') }}</th><th>{{ _('Action') }}</th><th>{{ _('Processing') }}</th><th class="num">{{ _('Received') }}</th></tr>
+  {% for it in items %}
+  <tr>
+    <td><a href="/messages/{{ it.env.message_id }}">{{ it.env.subject or _('(no subject)') }}</a></td>
+    <td class="small">{{ it.env.sender or '—' }}</td>
+    <td><span class="badge {% if it.a.fraud_risk.level in ('high','critical') %}danger{% elif it.a.fraud_risk.level == 'moderate' %}warn{% endif %}">{{ it.a.fraud_risk.level | fraud_label }}</span></td>
+    <td class="small">{{ it.a.importance.category | importance_label }}</td>
+    <td class="small">{{ it.d.proposed_action.action | action_label if it.d else '—' }}</td>
+    <td class="small muted">{% if it.llm_used %}{{ _('AI') }}{% else %}{{ _('det.') }}{% endif %}</td>
+    <td class="num small">{{ it.env.timestamp | format_datetime }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted" style="text-align:center;padding:24px">{{ _('No messages match. Messages are never hidden by category filters — use the queue tabs for grouped views.') }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

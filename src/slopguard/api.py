@@ -13,10 +13,11 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from . import __version__
+from . import __version__, i18n, labels
 from .adapters.base import Adapter
 from .adapters.manual import ManualAdapter, normalize_text_envelope
 from .adapters.mock import MockInboxAdapter
@@ -65,6 +66,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         retention_days=settings.retention_days,
     )
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    i18n.install_into_jinja(templates.env)
+
+    # --- label filters: enum/reason codes render as translated phrases, never raw values ---
+    def _label(table: dict[str, str]) -> Any:
+        def f(v: object) -> str:
+            return i18n._(table.get(str(v), str(v)))
+
+        return f
+
+    templates.env.filters["fraud_label"] = _label(labels.FRAUD_LABELS)
+    templates.env.filters["action_label"] = _label(labels.ACTION_LABELS)
+    templates.env.filters["importance_label"] = _label(labels.IMPORTANCE_LABELS)
+    templates.env.filters["relevance_label"] = _label(labels.RELEVANCE_LABELS)
+    templates.env.filters["quality_label"] = _label(labels.QUALITY_LABELS)
+    templates.env.filters["origin_label"] = _label(labels.ORIGIN_LABELS)
+    templates.env.filters["transmission_label"] = _label(labels.TRANSMISSION_LABELS)
+    templates.env.filters["feedback_label"] = _label(labels.FEEDBACK_LABELS)
+    templates.env.filters["mode_label"] = _label(labels.MODE_LABELS)
+
+    def reason_label(rc: str) -> str:
+        return i18n._(labels.REASON_PHRASES.get(rc, rc))
+
+    templates.env.filters["reason_label"] = reason_label
 
     def load_prefs() -> UserPreferences:
         prefs = repo.load_preferences()
@@ -131,6 +155,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.api_token = api_token
     app.state.repo = repo
     app.state.settings = settings
+
+    app.mount("/static", StaticFiles(directory=str(TEMPLATES_DIR.parent / "static")), name="static")
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next: Any) -> Any:
+        # per-request UI language from cookie (interface language only; message content untouched)
+        i18n.set_current_lang(request.cookies.get("sg_lang") or "en")
+        resp = await call_next(request)
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        )
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["X-Frame-Options"] = "DENY"
+        return resp
 
     # ------------------------------------------------------------------ API
     @app.get("/api/health")
@@ -575,7 +615,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ------------------------------------------------------------- auth UI
     @app.get("/login", response_class=HTMLResponse)
     def login_page(request: Request, error: str = "") -> HTMLResponse:
-        return templates.TemplateResponse(request, "login.html", {"version": __version__, "error": error})
+        i18n.set_current_lang(request.cookies.get("sg_lang") or "en")
+        return templates.TemplateResponse(
+            request,
+            "login.html",
+            {
+                "version": __version__,
+                "error": error,
+                "hide_nav": True,
+                "lang": i18n.normalize_lang(request.cookies.get("sg_lang")),
+                "theme": request.cookies.get("sg_theme") or "light",
+                "csrf": "",
+            },
+        )
 
     @app.post("/login")
     def login_submit(request: Request, token: str = Form(...)) -> Response:
@@ -585,8 +637,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             resp.set_cookie("sg_auth", token, httponly=True, samesite="lax")
             return resp
         return templates.TemplateResponse(
-            request, "login.html", {"version": __version__, "error": "Invalid token."}, status_code=401
+            request, "login.html", {"version": __version__, "error": i18n._(labels.INVALID_TOKEN)}, status_code=401
         )
+
+    @app.post("/ui/prefs")
+    def ui_prefs(
+        request: Request, lang: str = Form("en"), theme: str = Form("light"), csrf: str = Form("")
+    ) -> Response:
+        check_csrf(request, csrf)
+        lang = i18n.normalize_lang(lang)
+        theme = theme if theme in ("light", "dark") else "light"
+        resp = RedirectResponse(request.headers.get("referer") or "/", status_code=303)
+        resp.set_cookie("sg_lang", lang, httponly=True, samesite="lax")
+        resp.set_cookie("sg_theme", theme, httponly=True, samesite="lax")
+        return resp
 
     @app.get("/logout")
     def logout() -> RedirectResponse:
@@ -601,7 +665,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             nonce = cookie.split(".")[0]
         else:
             nonce = issue_csrf_cookie(api_token).split(".")[0]
-        resp = templates.TemplateResponse(request, template, {"version": __version__, "csrf": nonce, **ctx})
+        prefs = ctx.pop("prefs", None) or load_prefs()
+        base = {
+            "version": __version__,
+            "csrf": nonce,
+            "prefs": prefs,
+            "lang": i18n.normalize_lang(request.cookies.get("sg_lang")),
+            "theme": request.cookies.get("sg_theme") or "light",
+            "mode_label": (
+                f"{i18n._(labels.MODE_LABELS.get(prefs.protection_mode.value, prefs.protection_mode.value))}"
+                f" · {i18n._(labels.KILL)} {i18n._(labels.ON) if prefs.automation_kill_switch else i18n._(labels.OFF)}"
+            ),
+            "db_path": str(settings.db_path),
+            "active": ctx.pop("active", ""),
+            "hide_nav": ctx.pop("hide_nav", False),
+            "profiles": BUILTIN_PROFILES,
+        }
+        resp = templates.TemplateResponse(request, template, {**base, **ctx})
         resp.set_cookie("sg_csrf", issue_csrf_cookie(api_token), httponly=True, samesite="lax")
         return resp
 
@@ -609,22 +689,115 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not verify_csrf(request.cookies.get("sg_csrf"), form_value, api_token):
             raise HTTPException(status_code=403, detail="CSRF token mismatch")
 
-    @app.get("/", response_class=HTMLResponse)
-    def dashboard(request: Request) -> HTMLResponse:
-        return _page(request, "dashboard.html", stats=repo.stats(), prefs=load_prefs())
-
-    @app.get("/inbox", response_class=HTMLResponse)
-    def inbox(request: Request, limit: int = 100) -> HTMLResponse:
-        rows = []
-        for env in repo.list_messages(limit):
+    def _queue_items() -> list[dict[str, Any]]:
+        items = []
+        for env in repo.list_messages(500):
             a = repo.get_assessment_for_message(env.message_id)
+            if a is None:
+                continue
             d = repo.get_decision_for_message(env.message_id)
-            rows.append({"env": env, "assessment": a, "decision": d})
-        return _page(request, "inbox.html", rows=rows, prefs=load_prefs())
+            routing = a.llm_routing or {}
+            items.append(
+                {
+                    "env": env,
+                    "a": a,
+                    "d": d,
+                    "llm_used": bool(routing.get("route_to_llm")),
+                    "llm_routing_reasons": routing.get("reasons", []),
+                    "transmission": (a.cloud_transmission or {}).get("status"),
+                }
+            )
+        return items
+
+    def _group_of(item: dict[str, Any]) -> str:
+        a = item["a"]
+        if a.fraud_risk.level in ("high", "critical"):
+            return "security"
+        if a.relevance.level == "high" or a.importance.category in ("consequential", "potentially_important"):
+            return "attention"
+        if a.confidence.abstain or (a.origin.classification == "unknown" and a.relevance.level == "unknown"):
+            return "uncertain"
+        return "low_priority"
+
+    @app.get("/", response_class=HTMLResponse)
+    def queue_home(request: Request, q: str = "", cat: str = "all", msg: str = "") -> HTMLResponse:
+        items = _queue_items()
+        if q:
+            ql = q.lower()
+            items = [
+                it for it in items if ql in (it["env"].sender or "").lower() or ql in (it["env"].subject or "").lower()
+            ]
+        groups: dict[str, list[dict[str, Any]]] = {
+            "all": items,
+            "security": [],
+            "attention": [],
+            "low_priority": [],
+            "uncertain": [],
+        }
+        for it in items:
+            groups[_group_of(it)].append(it)
+        counts = {k: len(v) for k, v in groups.items()}
+        shown = groups.get(cat, items) if cat != "all" else items
+        imp_rank = {"consequential": 0, "potentially_important": 1, "unknown": 2, "ordinary": 3}
+        if cat == "attention":
+            shown = sorted(
+                shown, key=lambda it: (imp_rank.get(it["a"].importance.category, 3), it["a"].relevance.level != "high")
+            )
+        if cat == "security":
+            shown = sorted(shown, key=lambda it: 0 if it["a"].fraud_risk.level == "critical" else 1)
+        insp = None
+        if msg:
+            for it in items:
+                if it["env"].message_id == msg:
+                    insp = it
+                    break
+        return _page(
+            request, "queue.html", active="queue", items=shown, counts=counts, cat=cat, q=q, selected=msg, insp=insp
+        )
+
+    @app.get("/queue")
+    def queue_redirect() -> Response:
+        return RedirectResponse("/", status_code=302)
+
+    @app.get("/messages", response_class=HTMLResponse)
+    def messages_page(request: Request, q: str = "", risk: str = "", sort: str = "new") -> HTMLResponse:
+        items = _queue_items()
+        if q:
+            ql = q.lower()
+            items = [
+                it for it in items if ql in (it["env"].sender or "").lower() or ql in (it["env"].subject or "").lower()
+            ]
+        if risk:
+            items = [it for it in items if it["a"].fraud_risk.level == risk]
+        sev = {"no_identified_risk_indicators": 0, "low": 1, "moderate": 2, "high": 3, "critical": 4}
+        if sort == "old":
+            items.sort(key=lambda it: it["env"].timestamp)
+        elif sort == "risk":
+            items.sort(key=lambda it: -sev.get(it["a"].fraud_risk.level, 0))
+        else:
+            items.sort(key=lambda it: it["env"].timestamp, reverse=True)
+        return _page(request, "messages.html", active="messages", items=items, q=q, risk=risk, sort=sort)
+
+    @app.get("/inbox")
+    def inbox_redirect() -> Response:
+        return RedirectResponse("/messages", status_code=302)
+
+    @app.get("/insights", response_class=HTMLResponse)
+    def insights_page(request: Request) -> HTMLResponse:
+        stats = repo.stats()
+        fraud_counts = sorted(stats.pop("fraud_level_counts", {}).items(), key=lambda kv: -kv[1])
+        return _page(
+            request,
+            "insights.html",
+            active="insights",
+            stats=stats,
+            fraud_counts=fraud_counts,
+            pm=repo.product_metrics(),
+        )
 
     @app.get("/analyze", response_class=HTMLResponse)
     def analyze_page(request: Request) -> HTMLResponse:
-        return _page(request, "analyze.html")
+        return _page(request, "analyze.html", active="analyze", provider=load_prefs().inference_provider)
 
     @app.post("/analyze", response_class=HTMLResponse)
     def analyze_submit(
@@ -711,49 +884,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             notice="Feedback recorded.",
         )
 
-    @app.get("/queue", response_class=HTMLResponse)
-    def queue_page(request: Request) -> HTMLResponse:
-        groups: dict[str, list[dict[str, Any]]] = {
-            "security": [],
-            "attention": [],
-            "low_priority": [],
-            "uncertain": [],
-        }
-        for env in repo.list_messages(200):
-            a = repo.get_assessment_for_message(env.message_id)
-            d = repo.get_decision_for_message(env.message_id)
-            if a is None:
-                continue
-            routing = a.llm_routing or {}
-            item = {
-                "env": env,
-                "a": a,
-                "d": d,
-                "llm_used": bool(routing.get("route_to_llm"))
-                or (
-                    a.inference_provider not in ("none",) and a.llm_routing is not None and routing.get("route_to_llm")
-                ),
-                "llm_routing_reasons": routing.get("reasons", []),
-                "transmission": (a.cloud_transmission or {}).get("status"),
-            }
-            if a.fraud_risk.level in ("high", "critical"):
-                groups["security"].append(item)
-            elif a.relevance.level == "high" or a.importance.category in ("consequential", "potentially_important"):
-                groups["attention"].append(item)
-            elif a.confidence.abstain or (a.origin.classification == "unknown" and a.relevance.level == "unknown"):
-                groups["uncertain"].append(item)
-            else:
-                groups["low_priority"].append(item)
-        imp_rank = {"consequential": 0, "potentially_important": 1, "unknown": 2, "ordinary": 3}
-        groups["attention"].sort(
-            key=lambda it: (imp_rank.get(it["a"].importance.category, 3), it["a"].relevance.level != "high")
-        )
-        groups["security"].sort(key=lambda it: 0 if it["a"].fraud_risk.level == "critical" else 1)
-        return _page(request, "queue.html", groups=groups, prefs=load_prefs())
-
     @app.get("/demo", response_class=HTMLResponse)
     def demo_page(request: Request, profile: str = "pm") -> HTMLResponse:
-        return _page(request, "demo.html", profiles=BUILTIN_PROFILES, profile=profile)
+        return _page(
+            request,
+            "demo.html",
+            active="demo",
+            profiles=BUILTIN_PROFILES,
+            profile=profile,
+            provider=load_prefs().inference_provider,
+        )
 
     def _gmail_status() -> dict[str, Any]:
         """Connection status from local markers — never touches the keychain or exposes the token."""
@@ -768,7 +908,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     @app.get("/settings", response_class=HTMLResponse)
-    def settings_page(request: Request) -> HTMLResponse:
+    def settings_page(request: Request, profile: str = "pm") -> HTMLResponse:
         return _page(
             request,
             "settings.html",
@@ -776,7 +916,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             saved=False,
             proposals=repo.list_proposals("pending"),
             profiles=BUILTIN_PROFILES,
+            active_profile=profile,
             gmail=_gmail_status(),
+            active="settings",
         )
 
     @app.post("/settings", response_class=HTMLResponse)
@@ -809,7 +951,41 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/evaluation", response_class=HTMLResponse)
     def evaluation_page(request: Request) -> HTMLResponse:
-        report = latest_report(settings.benchmark_reports_dir)
-        return _page(request, "evaluation.html", report=report)
+        import json as _json
+
+        root = Path(__file__).resolve().parents[2] / "benchmarks"
+        reports = []
+        for d, title, note in (
+            (
+                root / "big" / "reports",
+                "Frozen test split (keyword-heavy, n=81)",
+                "synthetic annotations; disclosed benchmark",
+            ),
+            (
+                root / "challenge" / "reports",
+                "Challenge set (paraphrase-heavy, n=100)",
+                "synthetic annotations; final untouched set",
+            ),
+        ):
+            lp = d / "latest.json"
+            if lp.exists():
+                r = _json.loads(lp.read_text())
+                ds = r.get("dataset", {})
+                test = ds.get("test", {})
+                reports.append(
+                    {
+                        "title": title,
+                        "note": note,
+                        "generated_at": r.get("generated_at", "")[:19],
+                        "commit": r.get("git_commit", ""),
+                        "count": test.get("count") or ds.get("count"),
+                        "sha": (test.get("sha256") or ds.get("sha256") or "")[:16],
+                        "configs": r.get("configs", {}),
+                        "stability": r.get("stability"),
+                        "personalization": r.get("personalization"),
+                        "path": str(lp.relative_to(Path(__file__).resolve().parents[2])),
+                    }
+                )
+        return _page(request, "evaluation.html", active="evaluation", reports=reports)
 
     return app

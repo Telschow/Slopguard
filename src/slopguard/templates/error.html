@@ -1,5 +1,6 @@
 {% extends "base.html" %}
+{% block title %}{{ _('Error') }} — SlopGuard{% endblock %}
 {% block content %}
-<h1>Error</h1>
-<div class="error">{{ error }}</div>
+<div class="error-box">{{ error }}</div>
+<p><a href="/">{{ _('Back to the queue') }}</a></p>
 {% endblock %}

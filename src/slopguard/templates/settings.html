@@ -1,77 +1,94 @@
 {% extends "base.html" %}
+{% block title %}{{ _('Settings') }} — SlopGuard{% endblock %}
 {% block content %}
-<h1>Settings</h1>
-{% if saved %}<div class="notice">Preferences saved locally.</div>{% endif %}
-<div class="card small">
-  <strong>Warning:</strong> turning off the kill switch or leaving observe-only mode in v0.1 only affects the
-  mock adapter (synthetic data). No real account is connected. Live integrations are a P1/P2 roadmap item.
+<h1>{{ _('Settings') }}</h1>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Security & protection') }}</h2>
+  <dl class="kv">
+    <dt>{{ _('Protection mode') }}</dt><dd><span class="badge accent">{{ prefs.protection_mode.value }}</span></dd>
+    <dt>{{ _('Kill switch') }}</dt><dd>{% if prefs.automation_kill_switch %}<span class="badge ok">{{ _('ON — no action is ever executed') }}</span>{% else %}<span class="badge warn">{{ _('OFF') }}</span>{% endif %}</dd>
+    <dt>{{ _('Inference provider') }}</dt><dd><code>{{ prefs.inference_provider }}</code></dd>
+    <dt>{{ _('Cloud content gate') }}</dt><dd>{{ _('Real account content is never sent to a cloud model unless SLOGUARD_ALLOW_CLOUD_REAL_CONTENT is set. Per-message status is recorded as') }} <code>cloud_transmission</code>.</dd>
+    <dt>{{ _('Local API auth') }}</dt><dd>{{ _('ON by default (bearer token or browser sign-in). Token:') }} <code>slopguard api-token</code></dd>
+  </dl>
+  <form method="post" action="/settings" style="margin-top:8px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="protection_mode">{{ _('Protection mode') }}</label>
+    <select name="protection_mode" id="protection_mode">
+      {% for m in ['observe_only','balanced','attention_shield','scam_shield','family_shield','custom'] %}
+      <option value="{{ m }}" {% if prefs.protection_mode.value == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="secondary">{{ _('Save protection mode') }}</button>
+  </form>
 </div>
-<form method="post" action="/settings">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label class="small muted">Relevance profile (personalized attention)</label>
-  <select name="active_profile">
-    <option value="">— none (default rules) —</option>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Relevance profile') }}</h2>
+  <p class="small muted">{{ _('Profiles drive personalized relevance only — fraud handling never depends on the profile.') }}</p>
+  <div class="tabs">
     {% for pid, p in profiles.items() %}
-    <option value="{{ pid }}" {% if prefs.active_profile == pid %}selected{% endif %}>{{ p.name }}</option>
+    <a href="/settings?profile={{ pid }}" class="{% if active_profile == pid %}active{% endif %}">{{ p.name }}</a>
     {% endfor %}
-  </select>
-  <label class="small muted">Protection mode</label>
-  <select name="protection_mode">
-    {% for m in ["observe_only","balanced","attention_shield","scam_shield","family_shield","custom"] %}
-    <option value="{{ m }}" {% if prefs.protection_mode.value == m %}selected{% endif %}>{{ m }}</option>
-    {% endfor %}
-  </select>
-  <label class="small muted"><input type="checkbox" name="kill_switch" value="on" {% if prefs.automation_kill_switch %}checked{% endif %} style="width:auto"> Automation kill switch (recommended: ON)</label>
-  <label class="small muted">Trusted senders (one per line)</label>
-  <textarea name="trusted_senders" style="min-height:60px">{{ prefs.trusted_senders | join("\n") }}</textarea>
-  <label class="small muted">Relevant topics (one per line)</label>
-  <textarea name="relevant_topics" style="min-height:60px">{{ prefs.relevant_topics | join("\n") }}</textarea>
-  <label class="small muted">Low-priority topics (one per line)</label>
-  <textarea name="low_priority_topics" style="min-height:60px">{{ prefs.low_priority_topics | join("\n") }}</textarea>
-  <label class="small muted">Retention (days)</label>
-  <input name="retention_days" type="number" value="{{ prefs.retention_days }}">
-  <label class="small muted">Response tone (for future draft replies)</label>
-  <select name="response_tone">
-    {% for t in ["professional","friendly","direct","minimal","humorous"] %}
-    <option value="{{ t }}" {% if prefs.response_tone == t %}selected{% endif %}>{{ t }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit">Save</button>
-</form>
-<h2>Gmail pilot connection</h2>
-<table>
-  <tr><th>Status</th><td>{% if gmail.connected %}<span class="badge b-warn">connected (read-only)</span>{% else %}<span class="badge b-muted">not connected</span>{% endif %}</td></tr>
-  <tr><th>OAuth scope</th><td class="small"><code>{{ gmail.scope }}</code> — read-only, no send/delete/modify</td></tr>
-  <tr><th>Token storage</th><td class="small">{{ gmail.token_stored_in }}</td></tr>
-  <tr><th>Synced up to historyId</th><td class="small">{{ gmail.synced_up_to_history_id or '—' }}</td></tr>
-</table>
-<p class="small muted">Connect: <code>slopguard gmail-auth --credentials client_secret.json</code>, then
-<code>slopguard gmail-sync --credentials client_secret.json --authorize</code>.
-Disconnect and delete local data: <code>slopguard disconnect gmail</code>.
-Real message content is never sent to a cloud model unless you explicitly enable
-<code>SLOGUARD_ALLOW_CLOUD_REAL_CONTENT</code>; every message records whether its content left this machine
-(<code>cloud_transmission</code> on each assessment).</p>
+  </div>
+  {% if active_profile and profiles[active_profile] %}
+  {% set p = profiles[active_profile] %}
+  <dl class="kv">
+    <dt>{{ _('Role') }}</dt><dd>{{ p.role }}</dd>
+    <dt>{{ _('Objectives') }}</dt><dd>{{ p.objectives | join(', ') }}</dd>
+    <dt>{{ _('Interests') }}</dt><dd>{{ p.interests | join(', ') }}</dd>
+    <dt>{{ _('Irrelevant topics') }}</dt><dd>{{ p.irrelevant_topics | join(', ') }}</dd>
+    <dt>{{ _('Trusted relationships') }}</dt><dd>{{ p.trusted_relationships | join(', ') }}</dd>
+  </dl>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Gmail pilot connection') }}</h2>
+  <dl class="kv">
+    <dt>{{ _('Status') }}</dt><dd>{% if gmail.connected %}<span class="badge warn">{{ _('connected (read-only)') }}</span>{% else %}<span class="badge">{{ _('not connected') }}</span>{% endif %}</dd>
+    <dt>{{ _('OAuth scope') }}</dt><dd><code>{{ gmail.scope }}</code> — {{ _('read-only; no send/delete/modify') }}</dd>
+    <dt>{{ _('Token storage') }}</dt><dd>{{ gmail.token_stored_in or _('—') }}</dd>
+    <dt>{{ _('Synced up to historyId') }}</dt><dd>{{ gmail.synced_up_to_history_id or '—' }}</dd>
+  </dl>
+  <p class="small muted">{{ _('Connect:') }} <code>slopguard gmail-auth --credentials client_secret.json</code>, {{ _('then') }}
+  <code>slopguard gmail-sync --credentials client_secret.json --authorize</code>.
+  {{ _('Disconnect and delete local data:') }} <code>slopguard disconnect gmail</code> · {{ _('delete everything:') }} <code>slopguard wipe --yes</code>.
+  {{ _('See docs/PILOT.md. No live account has been accessed.') }}</p>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Appearance & language') }}</h2>
+  <p class="small muted">{{ _('Also adjustable from the header. Stored locally in a cookie and your preferences.') }}</p>
+  <p class="small">{{ _('Language') }}: <strong>{{ lang }}</strong> · {{ _('Theme') }}: <strong>{{ theme or 'light' }}</strong></p>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Data & retention') }}</h2>
+  <dl class="kv">
+    <dt>{{ _('Retention') }}</dt><dd>{{ prefs.retention_days if prefs.retention_days is not none else _('default') }} {{ _('days') }}</dd>
+    <dt>{{ _('Local database') }}</dt><dd><code>{{ db_path }}</code></dd>
+  </dl>
+  <p class="small muted">{{ _('Raw message bodies are stored only when body storage is enabled; audit logs never contain bodies. Delete everything with') }} <code>slopguard wipe --yes</code>.</p>
+</div>
 
 {% if proposals %}
-<h2>Suggested preference changes (from your feedback — review before applying)</h2>
-<table>
-  <tr><th>Suggestion</th><th>Reason</th><th>Actions</th></tr>
-  {% for p in proposals %}
-  <tr>
-    <td class="small"><code>{{ p.kind }}</code> {{ p.payload }}</td>
-    <td class="small muted">{{ p.reason }}</td>
-    <td class="small">
-      <button onclick="decide('{{ p.proposal_id }}','accept')">Accept</button>
-      <button onclick="decide('{{ p.proposal_id }}','reject')">Reject</button>
-    </td>
-  </tr>
-  {% endfor %}
-</table>
-<script>
-async function decide(id, action) {
-  await fetch('/api/proposals/' + id + '/' + action, {method: 'POST'});
-  location.reload();
-}
-</script>
+<div class="panel">
+  <h2 style="margin-top:0">{{ _('Preference proposals from your feedback') }}</h2>
+  <table class="data">
+    <tr><th>{{ _('Suggestion') }}</th><th>{{ _('Reason') }}</th><th></th></tr>
+    {% for p in proposals %}
+    <tr>
+      <td class="small"><code>{{ p.kind }}</code> {{ p.payload }}</td>
+      <td class="small muted">{{ p.reason }}</td>
+      <td class="small">
+        <form method="post" action="/api/proposals/{{ p.proposal_id }}/accept" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">{{ _('Accept') }}</button></form>
+        <form method="post" action="/api/proposals/{{ p.proposal_id }}/reject" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">{{ _('Reject') }}</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
 {% endif %}
 {% endblock %}

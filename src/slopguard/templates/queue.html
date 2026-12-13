@@ -1,33 +1,71 @@
 {% extends "base.html" %}
+{% block title %}{{ _('Attention queue') }} — SlopGuard{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-<h1>What deserves your attention right now?</h1>
-<p class="muted small">{{ groups["attention"] | length }} to review · {{ groups["security"] | length }} security risk · {{ groups["low_priority"] | length }} low priority · {{ groups["uncertain"] | length }} uncertain —
-mode {{ prefs.protection_mode.value }}, kill switch {{ "ON" if prefs.automation_kill_switch else "OFF" }}.
-Every row shows why, and whether AI inference was used (⚡) or the decision was fully deterministic (local).</p>
+<div class="queue-head">
+  <h1>{{ _('What deserves your attention right now?') }}</h1>
+  <span class="counts">{{ counts.attention }} {{ _('to review') }} · {{ counts.security }} {{ _('security risk') }} · {{ counts.low_priority }} {{ _('low priority') }} · {{ counts.uncertain }} {{ _('uncertain') }}</span>
+</div>
+<p class="small muted">{{ _('Every row shows why, and whether the decision was deterministic (local) or AI-assisted. Nothing is hidden without a reason.') }}</p>
 
-{% macro msg_row(item) %}
-<tr>
-  <td><a href="/messages/{{ item.env.message_id }}">{{ item.env.subject or item.env.message_id }}</a><br><span class="small muted">{{ item.env.sender or "unknown" }}</span></td>
-  <td class="small">{{ item.a.relevance.level }}</td>
-  <td><span class="badge {% if item.a.fraud_risk.level in ('high','critical') %}b-danger{% elif item.a.fraud_risk.level == 'moderate' %}b-warn{% else %}b-muted{% endif %}">{{ item.a.fraud_risk.level }}</span></td>
-  <td class="small">{{ item.a.importance.category }}</td>
-  <td class="small">{{ item.d.proposed_action.action if item.d else "—" }}</td>
-  <td class="small muted">{{ item.d.reason_codes | join(", ") if item.d else "" }}
-    <br>{% if item.llm_used %}<span class="small" style="color:var(--accent)">⚡ AI-assisted</span>{% else %}<span class="small muted">deterministic (local)</span>{% endif %}
-    {% if item.transmission == "sent" %}<br><span class="small" style="color:var(--warn)">content sent to cloud (redacted)</span>{% elif item.transmission == "blocked_by_policy" %}<br><span class="small muted">cloud blocked by policy</span>{% endif %}
-  </td>
-</tr>
-{% endmacro %}
+<div class="queue-toolbar">
+  <form method="get" action="/" style="display:flex;gap:8px;flex:1;min-width:200px">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search sender or subject…') }}" aria-label="{{ _('Search messages') }}">
+    <button type="submit" class="secondary">{{ _('Search') }}</button>
+  </form>
+  <div class="tabs" role="tablist" aria-label="{{ _('Categories') }}">
+    {% for key, label in [('all', _('All')), ('attention', _('Attention')), ('security', _('Security')), ('low_priority', _('Low priority')), ('uncertain', _('Uncertain'))] %}
+    <a href="/?cat={{ key }}{% if q %}&q={{ q }}{% endif %}" class="{% if cat == key %}active{% endif %}" role="tab" aria-selected="{{ 'true' if cat == key else 'false' }}">{{ label }} <span class="n">{{ counts[key] }}</span></a>
+    {% endfor %}
+  </div>
+</div>
 
-{% for key, title, cls in [("security", "Security risk — verify before acting", "b-danger"), ("attention", "Deserves your attention", ""), ("low_priority", "Potentially irrelevant / low priority", "b-muted"), ("uncertain", "Uncertain — review manually", "b-warn")] %}
-<h2>{{ title }} <span class="badge {{ cls }}">{{ groups[key] | length }}</span></h2>
-{% if groups[key] %}
-<table>
-  <tr><th>Message</th><th>Relevance</th><th>Fraud risk</th><th>Importance</th><th>Proposed action</th><th>Why</th></tr>
-  {% for item in groups[key] %}{{ msg_row(item) }}{% endfor %}
-</table>
-{% else %}
-<p class="muted small">Nothing here right now.</p>
-{% endif %}
-{% endfor %}
+<div class="workspace">
+  <div class="msg-list" role="listbox" aria-label="{{ _('Messages') }}">
+    {% for item in items %}
+    <a class="msg-row {% if selected == item.env.message_id %}selected{% endif %}" role="option" aria-selected="{{ 'true' if selected == item.env.message_id else 'false' }}"
+       href="/?cat={{ cat }}&msg={{ item.env.message_id }}{% if q %}&q={{ q }}{% endif %}">
+      <div class="top">
+        <span class="sender">{{ item.env.sender or _('unknown sender') }}</span>
+        <span class="time">{{ item.env.timestamp | format_datetime }}</span>
+      </div>
+      <div class="subject">{{ item.env.subject or _('(no subject)') }}</div>
+      <div class="meta">
+        <span class="badge {% if item.a.fraud_risk.level in ('high','critical') %}danger{% elif item.a.fraud_risk.level == 'moderate' %}warn{% endif %}">{{ item.a.fraud_risk.level | fraud_label }}</span>
+        {% if item.llm_used %}<span class="badge accent" title="{{ item.llm_routing_reasons | join('; ') }}">{{ _('AI-assisted') }}</span>{% else %}<span class="badge">{{ _('deterministic') }}</span>{% endif %}
+        {% if item.transmission == 'sent' %}<span class="badge warn">{{ _('cloud: sent (redacted)') }}</span>{% elif item.transmission == 'blocked_by_policy' %}<span class="badge">{{ _('cloud: blocked') }}</span>{% endif %}
+        <span class="small muted">{{ item.d.proposed_action.action | action_label if item.d else '—' }}</span>
+      </div>
+    </a>
+    {% else %}
+    <div class="empty" style="padding:24px;color:var(--muted)">{{ _('No messages in this category yet. Run a synthetic scan from Settings or analyze a message manually.') }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="inspector" aria-live="polite">
+    {% if insp %}
+      {% set a = insp.a %}{% set d = insp.d %}{% set env = insp.env %}
+      <h2 style="margin-top:0">{{ env.subject or _('(no subject)') }}</h2>
+      <dl class="kv">
+        <dt>{{ _('From') }}</dt><dd>{{ env.sender or _('unknown') }}</dd>
+        <dt>{{ _('Received') }}</dt><dd>{{ env.timestamp | format_datetime }}</dd>
+        <dt>{{ _('Channel') }}</dt><dd>{{ env.channel.value }}</dd>
+        <dt>{{ _('Fraud risk') }}</dt><dd><span class="badge {% if a.fraud_risk.level in ('high','critical') %}danger{% elif a.fraud_risk.level == 'moderate' %}warn{% endif %}">{{ a.fraud_risk.level | fraud_label }}</span></dd>
+        <dt>{{ _('Importance') }}</dt><dd>{{ a.importance.category | importance_label }}</dd>
+        <dt>{{ _('Relevance') }}</dt><dd>{{ a.relevance.level | relevance_label }}</dd>
+        <dt>{{ _('Quality') }}</dt><dd>{{ a.quality.classification | quality_label }}</dd>
+        <dt>{{ _('Proposed action') }}</dt><dd><strong>{{ d.proposed_action.action | action_label if d else '—' }}</strong></dd>
+        <dt>{{ _('Processing') }}</dt><dd>{% if insp.llm_used %}{{ _('AI-assisted') }} — {{ insp.llm_routing_reasons | join('; ') }}{% else %}{{ _('Deterministic (local, no LLM call)') }}{% endif %}</dd>
+        <dt>{{ _('Cloud transmission') }}</dt><dd>{{ insp.transmission | transmission_label }}</dd>
+        {% if a.recommended_verification_steps %}<dt>{{ _('Verify before acting') }}</dt><dd><ul class="plain">{% for s in a.recommended_verification_steps %}<li>{{ s }}</li>{% endfor %}</ul></dd>{% endif %}
+      </dl>
+      {% if d and d.reason_codes %}<h3>{{ _('Why') }}</h3><ul class="plain small">{% for rc in d.reason_codes %}<li><code>{{ rc }}</code> {{ rc | reason_label }}</li>{% endfor %}</ul>{% endif %}
+      {% if a.signals %}<h3>{{ _('Signals') }}</h3><ul class="plain small muted">{% for s in a.signals[:12] %}<li><code>{{ s.signal_id }}</code> — {{ s.description }}</li>{% endfor %}</ul>{% endif %}
+      <p class="small muted">{{ _('Limitations:') }} {{ a.limitations | join(' ') }}</p>
+      <p><a class="btn secondary" href="/messages/{{ env.message_id }}">{{ _('Open full message') }}</a></p>
+    {% else %}
+      <div class="empty">{{ _('Select a message to inspect its assessment, evidence and proposed action.') }}</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

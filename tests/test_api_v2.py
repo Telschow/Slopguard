@@ -34,10 +34,20 @@ def test_demo_rejects_unknown_profile(settings) -> None:
 def test_queue_page_renders(settings) -> None:
     client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
     client.post("/api/scan", params={"limit": 12})
-    r = client.get("/queue")
+    # /queue redirects to the queue workspace at /
+    r = client.get("/queue", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/"
+    r = client.get("/")
     assert r.status_code == 200
-    assert "Attention queue" in r.text
-    assert "Security risk" in r.text
+    assert "What deserves your attention right now?" in r.text
+    assert "Security" in r.text
+    # security header + CSP present
+    assert "Content-Security-Policy" in r.headers
+    assert "script-src 'self'" in r.headers["Content-Security-Policy"]
+    # /messages shows the full list with search
+    r = client.get("/messages?q=invoice")
+    assert r.status_code == 200
+    assert "All messages" in r.text
 
 
 def test_demo_page_renders(settings) -> None:
