@@ -1,0 +1,673 @@
+{
+ "meta": {
+  "app": "SlopGuard",
+  "version": "0.3.0a2",
+  "generated_at": "2026-12-14T18:25:24+00:00",
+  "synthetic": true,
+  "mode": "deterministic offline export (NullProvider, no network, no LLM)",
+  "source": "examples/demo_messages.jsonl via slopguard Pipeline"
+ },
+ "profiles": {
+  "pm": {
+   "name": "Technical Product Manager",
+   "role": "Technical Product Manager",
+   "results": {
+    "demo-001": {
+     "id": "demo-001",
+     "relevance": "high",
+     "relevance_rules": [
+      "trusted_relationship"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "potentially_important",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance high via trusted_relationship",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-002": {
+     "id": "demo-002",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_unknown",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-003": {
+     "id": "demo-003",
+     "relevance": "medium",
+     "relevance_rules": [
+      "interest:board"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance medium via interest:board",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-004": {
+     "id": "demo-004",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.invoice_or_payment, pattern.reference_number"
+     ]
+    },
+    "demo-005": {
+     "id": "demo-005",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "critical",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_critical",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.secrecy, content.credential_request",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-006": {
+     "id": "demo-006",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "critical",
+     "importance": "potentially_important",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "consequential_preserved",
+      "fraud_critical",
+      "verify_before_acting"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: content.payment_request, content.verification_bypass",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance unknown via no_profile_match",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-007": {
+     "id": "demo-007",
+     "relevance": "medium",
+     "relevance_rules": [
+      "interest:platform"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance medium via interest:platform",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-008": {
+     "id": "demo-008",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.appointment_or_health, pattern.reference_number"
+     ]
+    },
+    "demo-009": {
+     "id": "demo-009",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_unknown",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-010": {
+     "id": "demo-010",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "high",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_high",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.impersonation, content.fake_delivery",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    }
+   }
+  },
+  "ai_eng": {
+   "name": "AI Engineer",
+   "role": "AI Engineer / applied ML",
+   "results": {
+    "demo-001": {
+     "id": "demo-001",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "potentially_important",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance unknown via no_profile_match",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-002": {
+     "id": "demo-002",
+     "relevance": "high",
+     "relevance_rules": [
+      "interest:llm",
+      "interest:eval",
+      "interest:evaluation",
+      "interest:agents"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "default_deliver"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance high via interest:llm, interest:eval, interest:evaluation",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-003": {
+     "id": "demo-003",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-004": {
+     "id": "demo-004",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.invoice_or_payment, pattern.reference_number"
+     ]
+    },
+    "demo-005": {
+     "id": "demo-005",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "critical",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_critical",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.secrecy, content.credential_request",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-006": {
+     "id": "demo-006",
+     "relevance": "high",
+     "relevance_rules": [
+      "trusted_relationship"
+     ],
+     "fraud_risk": "critical",
+     "importance": "potentially_important",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "consequential_preserved",
+      "fraud_critical",
+      "verify_before_acting"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: content.payment_request, content.verification_bypass",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance high via trusted_relationship",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-007": {
+     "id": "demo-007",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-008": {
+     "id": "demo-008",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.appointment_or_health, pattern.reference_number"
+     ]
+    },
+    "demo-009": {
+     "id": "demo-009",
+     "relevance": "high",
+     "relevance_rules": [
+      "interest:llm",
+      "interest:eval",
+      "interest:inference",
+      "interest:vllm",
+      "interest:agents",
+      "interest:python"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "default_deliver"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance high via interest:llm, interest:eval, interest:inference",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-010": {
+     "id": "demo-010",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "high",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_high",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.impersonation, content.fake_delivery",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    }
+   }
+  },
+  "founder": {
+   "name": "Startup Founder",
+   "role": "Founder / CEO of a seed-stage startup",
+   "results": {
+    "demo-001": {
+     "id": "demo-001",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "potentially_important",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance unknown via no_profile_match",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-002": {
+     "id": "demo-002",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_unknown",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-003": {
+     "id": "demo-003",
+     "relevance": "high",
+     "relevance_rules": [
+      "interest:launch",
+      "interest:product hunt",
+      "interest:board"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance high via interest:launch, interest:product hunt, interest:board",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-004": {
+     "id": "demo-004",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.invoice_or_payment, pattern.reference_number"
+     ]
+    },
+    "demo-005": {
+     "id": "demo-005",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "critical",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_critical",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.secrecy, content.credential_request",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-006": {
+     "id": "demo-006",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "critical",
+     "importance": "potentially_important",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "consequential_preserved",
+      "fraud_critical",
+      "verify_before_acting"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: content.payment_request, content.verification_bypass",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance unknown via no_profile_match",
+      "Importance potentially_important: Known contact"
+     ]
+    },
+    "demo-007": {
+     "id": "demo-007",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_templated",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: templated (Mass-outreach template phrases detected)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-008": {
+     "id": "demo-008",
+     "relevance": "unknown",
+     "relevance_rules": [
+      "no_profile_match"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "consequential",
+     "proposed_action": "deliver",
+     "reason_codes": [
+      "consequential_preserved"
+     ],
+     "reasons": [
+      "Quality: substantive (Contains structured/consequential content)",
+      "Relevance unknown via no_profile_match",
+      "Importance consequential: Matches consequential pattern(s): pattern.appointment_or_health, pattern.reference_number"
+     ]
+    },
+    "demo-009": {
+     "id": "demo-009",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "no_identified_risk_indicators",
+     "importance": "ordinary",
+     "proposed_action": "add_label",
+     "reason_codes": [
+      "unwanted_outreach",
+      "quality_unknown",
+      "relevance_low"
+     ],
+     "reasons": [
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    },
+    "demo-010": {
+     "id": "demo-010",
+     "relevance": "low",
+     "relevance_rules": [
+      "no_profile_match_unknown_sender"
+     ],
+     "fraud_risk": "high",
+     "importance": "ordinary",
+     "proposed_action": "deliver_with_warning",
+     "reason_codes": [
+      "fraud_high",
+      "warn_and_verify"
+     ],
+     "reasons": [
+      "Fraud-relevant signals: url.suspicious_tld, url.domain_mismatch, content.urgency, content.impersonation, content.fake_delivery",
+      "Quality: unknown (Insufficient basis)",
+      "Relevance low via no_profile_match_unknown_sender",
+      "Importance ordinary: No importance indicators"
+     ]
+    }
+   }
+  }
+ },
+ "messages": [
+  {
+   "id": "demo-001",
+   "subject": "Q3 platform roadmap review - pre-read",
+   "sender": "pm-lead@yourcompany.example"
+  },
+  {
+   "id": "demo-002",
+   "subject": "Scaling laws for fine-grained LLM evaluation",
+   "sender": "arxiv-digest@researchmail.example"
+  },
+  {
+   "id": "demo-003",
+   "subject": "Congrats on the launch",
+   "sender": "sara@vc-fund.example"
+  },
+  {
+   "id": "demo-004",
+   "subject": "Invoice #INV-2024-0742",
+   "sender": "accounts@supplier-example.com"
+  },
+  {
+   "id": "demo-005",
+   "subject": "URGENT: account compromised",
+   "sender": "security@yourbank.example"
+  },
+  {
+   "id": "demo-006",
+   "subject": "quick favor",
+   "sender": "mara@friendmail.example"
+  },
+  {
+   "id": "demo-007",
+   "subject": "Quick question",
+   "sender": "growth@saasblast.io"
+  },
+  {
+   "id": "demo-008",
+   "subject": "Terminbestätigung",
+   "sender": "praxis@dr-weber.example"
+  },
+  {
+   "id": "demo-009",
+   "subject": "LLM Infrastructure Engineer - Berlin",
+   "sender": "talent@ai-startup.example"
+  },
+  {
+   "id": "demo-010",
+   "subject": "Paket wartet im Zoll",
+   "sender": "kundenservice@dhl-paket.example"
+  }
+ ]
+}
