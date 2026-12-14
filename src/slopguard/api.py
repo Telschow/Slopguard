@@ -902,7 +902,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     @app.get("/demo", response_class=HTMLResponse)
-    def demo_page(request: Request, profile: str = "pm") -> HTMLResponse:
+    def demo_page(request: Request, profile: str = "pm") -> Response:
+        if profile not in BUILTIN_PROFILES:  # server-side validation of the profile selector
+            return JSONResponse({"error": "unknown profile", "allowed": sorted(BUILTIN_PROFILES)}, status_code=404)
         return _page(
             request,
             "demo.html",
@@ -925,7 +927,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     @app.get("/settings", response_class=HTMLResponse)
-    def settings_page(request: Request, profile: str = "pm") -> HTMLResponse:
+    def settings_page(request: Request, profile: str = "pm") -> Response:
+        if profile not in BUILTIN_PROFILES:
+            return JSONResponse({"error": "unknown profile", "allowed": sorted(BUILTIN_PROFILES)}, status_code=404)
         return _page(
             request,
             "settings.html",
