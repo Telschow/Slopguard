@@ -54,7 +54,7 @@ jobs:
       - name: Broken-link check (markdown + site)
         run: uv run python scripts/check_links.py
       - name: Secret scan (gitleaks, full git history)
-        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # .gitleaks.toml at the repo root is auto-detected by gitleaks-action v2
