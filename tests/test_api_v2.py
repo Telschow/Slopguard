@@ -83,3 +83,17 @@ def test_token_auth_enforced_when_env_set(settings, monkeypatch) -> None:
     r = client.get("/api/stats", headers={"Authorization": "Bearer secret-token-123"})
     assert r.status_code == 200
     assert client.get("/api/stats", headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_demo_page_embeds_selected_profile(settings) -> None:
+    """The demo page body must carry data-profile so app.js runs the selected profile."""
+    client = TestClient(create_app(settings), headers={"Authorization": "Bearer test-token"})
+    for pid in ("pm", "ai_eng", "founder"):
+        r = client.get("/demo", params={"profile": pid})
+        assert r.status_code == 200
+        assert f'data-profile="{pid}"' in r.text
+    # unknown profile rejected server-side (page + API)
+    assert client.get("/demo", params={"profile": "evil"}).status_code == 404
+    assert client.get("/settings", params={"profile": "evil"}).status_code == 404
+    r = client.post("/api/demo/compare", params={"profile": "evil", "mode": "offline"})
+    assert r.status_code == 404
