@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pinned browser-test-only dependencies. NOT shipped with the application.",
   "dependencies": {
-    "axe-core": "4.11.0"
+    "axe-core": "4.14.1"
   }
 }
