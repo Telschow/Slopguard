@@ -6,15 +6,15 @@
 
 AI made writing messages nearly free. Reading and vetting them still costs you time. SlopGuard assesses what a message *is* and what it *asks* you to do — fraud risk, importance, personal relevance, quality — explains every assessment, and proposes actions under a deterministic, observe-only-by-default policy. It does not try to detect "AI-written" text; that signal is weak and unreliable.
 
-[![Release](https://img.shields.io/github/v/release/Telschow/Slopguard?include_prereleases)](https://github.com/Telschow/Slopguard/releases/tag/v0.3.0a1) [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE) [![CI](https://github.com/Telschow/Slopguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Telschow/Slopguard/actions/workflows/ci.yml) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/Telschow/Slopguard?include_prereleases)](https://github.com/Telschow/Slopguard/releases/tag/v0.3.0a2) [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE) [![CI](https://github.com/Telschow/Slopguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Telschow/Slopguard/actions/workflows/ci.yml) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 
-🌐 **Product website:** https://telschow.github.io/Slopguard/ (interactive offline demo — live once GitHub Pages is enabled) · 💻 **Repository:** https://github.com/Telschow/Slopguard · 🚀 **Latest preview:** [v0.3.0a1](https://github.com/Telschow/Slopguard/releases/tag/v0.3.0a1)
+🌐 **Product website:** https://telschow.github.io/Slopguard/ (interactive offline demo) · 💻 **Repository:** https://github.com/Telschow/Slopguard · 🚀 **Latest preview:** [v0.3.0a2](https://github.com/Telschow/Slopguard/releases/tag/v0.3.0a2)
 
 ## What you get
 
 - **Find what matters.** Personal relevance is scored against your professional profile (e.g. product manager, AI engineer, founder) — the same inbox ranks differently for different people, and the assessment changes are visible and explainable.
 - **Spot suspicious requests.** Deterministic signals (URL/domain analysis without fetching, urgency, payment and credential requests in EN/DE/ES, impersonation patterns) fire first with reason codes; an optional adaptive LLM layer adds semantic analysis only when needed. Security concerns are surfaced as indicators to verify — never as proof of fraud — and consequential messages are never hidden.
-- **Stay in control.** Observe-only mode plus a kill switch mean no external account is ever modified. Cloud transmission is off by default and opt-in per message, with a per-message transmission record. Feedback creates reviewable proposals, never silent changes.
+- **Stay in control.** Observe-only mode plus a kill switch mean no external account is ever modified. Hosted inference is off by default and enabled only via an explicit global opt-in env var; every actual cloud transmission of message content is additionally recorded per message. Feedback creates reviewable proposals, never silent changes.
 
 ![Attention queue, light theme](docs/screenshots/queue.png)
 
@@ -78,8 +78,8 @@ real-world performance. Full reports: `benchmarks/*/reports/latest.{json,md}` an
 ## Privacy and security model
 
 Local-first: no network calls, no telemetry, no hosted inference by default (provider `none`);
-cloud transmission of real account content is gated behind an explicit opt-in env var with a
-per-message transmission record; message bodies never appear in logs; retention is configurable;
+hosted inference requires an explicit global opt-in env var, and every actual cloud transmission of
+real account content is recorded per message; message bodies never appear in logs; retention is configurable;
 local auth (bearer token or browser session) is on by default with CSRF protection; strict CSP;
 observe-only policy enforcement with kill switch; URLs/attachments from messages are never
 fetched or executed. Details: [docs/PRIVACY.md](docs/PRIVACY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md),

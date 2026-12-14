@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately — do not open a public issue. Use GitHub
-private vulnerability reporting on `Telschow/Slopguard` (once public) or contact the
+private vulnerability reporting on `Telschow/Slopguard` (enabled) or contact the
 maintainer directly. Include: affected version/commit, reproduction steps, impact, and any
 suggested mitigation. You will get an acknowledgment within 7 days.
 

@@ -1,7 +1,7 @@
-# Release notes — v0.3.0a2 "Public preview — hardened candidate" (prepared, not published)
+# Release notes — v0.3.0a2 "Public preview — security and product experience" (published 2026-12-14)
 
-Status: **prepared locally on branch `v0.3.0a2-candidate`; not pushed, not published.** Base:
-public `main` at `132320f3` (tag `v0.3.0a1`). Requires explicit owner approval to publish.
+Status: **published 2026-12-14** as GitHub pre-release `v0.3.0a2` via PR #1 (merge commit `a2559e4`
+on `main`; tag tree identical to approved candidate `e7a813d`). Base was public `main` at `132320f3`.
 
 ## What changed since v0.3.0a1
 
@@ -37,7 +37,7 @@ No product features added or removed. Corrections and public presentation only:
 - `ruff check`, `ruff format --check`, `mypy src`: clean.
 - `scripts/verify_metrics.py`: OK (frozen reports recompute exactly).
 - Frozen dataset integrity: `benchmarks/big`, `benchmarks/challenge` manifest sha256 match.
-- `scripts/check_links.py`: OK (11 remote links; Pages URL allowlisted as pending deployment).
+- `scripts/check_links.py`: OK (11 remote links; Pages site live since 2026-12-14 at https://telschow.github.io/Slopguard/).
 - `scripts/check_site.py`: OK (10 messages × 3 profiles, i18n parity 65 keys, links/assets).
 - gitleaks over full history with `.gitleaks.toml`: **0 findings** (1 known false positive
   allowlisted: eval config keys like `"key": "3_hybrid_always"`).
@@ -50,8 +50,7 @@ acceptance thresholds still unmet; no live Gmail validation claimed.
 
 # Release notes — v0.3.0a1 "Public preview" (recommended tag: `v0.3.0a1`)
 
-Status: **prepared, not published**. License approved by the owner: **Apache-2.0** (ADR-0006
-resolved; `LICENSE` committed). Publication still requires explicit owner approval of the push.
+Status: **published 2026-12-13** as GitHub pre-release `v0.3.0a1`. License: **Apache-2.0** (owner-approved; ADR-0006 resolved; `LICENSE` committed).
 
 ## What this release is
 
