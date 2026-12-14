@@ -40,7 +40,7 @@
 ## Testing & checks (must pass before claiming done)
 
 ```bash
-uv run pytest                 # unit + integration + security + i18n (121 tests)
+uv run pytest                 # unit + integration + security + i18n (current count: see CI)
 uv run ruff check .           # lint
 uv run ruff format --check .  # format
 uv run mypy src                 # types

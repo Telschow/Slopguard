@@ -86,4 +86,21 @@ ai_eng 5/5 = 1.0, pm 4/5 = 0.8, founder 4/5 = 0.8. Fraud level verified identica
 profiles (independence invariant).
 
 Reproduce: `SLOGUARD_INFERENCE_PROVIDER=mistral uv run slopguard eval`.
+
+## Metric definitions (applies to all reports under `benchmarks/*/reports/`)
+
+- **Routed / routing attempts**: cases where the adaptive router decided LLM inference was
+  warranted (e.g. 65/100). Not all routed cases necessarily reach the provider.
+- **Calls**: recorded provider API calls actually made (e.g. 59) — routed minus cases that
+  aborted before the call (timeout, budget, validation).
+- **Successful inference**: calls that returned a schema-valid assessment.
+- **Abstention**: the provider declined to answer (explicit abstain) — reported separately;
+  an abstained case falls back to deterministic signals.
+- **FPR**: false positives / negatives (challenge set: 13/84 ≈ 0.155).
+- **Stability (ρ)**: agreement of repeated LLM runs on the same cases (0.767 on 30 cases × 3 runs).
+- **Cost**: measured token counts × official provider pricing; "% of always-on" compares the
+  adaptive config's cost to the always-on hybrid config on the same set (88%).
+- Confusion-matrix metrics are computed independently from per-case rows and cross-checked by
+  `scripts/verify_metrics.py`.
+
 Report: `benchmarks/eval/reports/latest.{json,md}`.

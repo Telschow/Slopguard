@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -65,7 +66,7 @@ def main() -> int:
         return 1
     provider = make_provider(settings)
     rows = [json.loads(line) for line in DEMO_PATH.read_text().splitlines() if line.strip()]
-    repo = Repository(Path("/tmp/sg-demo-replay.db"))
+    repo = Repository(Path(os.environ.get("SLOGUARD_DEMO_REPLAY_DB", "/tmp/sg-demo-replay.db")))
     envelopes = [
         normalize_text_envelope(
             raw["text"],

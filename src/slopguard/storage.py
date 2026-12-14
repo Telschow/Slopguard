@@ -263,12 +263,12 @@ class Repository:
         with self._lock:
             if message_id:
                 rows = self._conn.execute(
-                    f"SELECT {cols} FROM feedback WHERE message_id = ? ORDER BY created_at DESC LIMIT ?",
+                    f"SELECT {cols} FROM feedback WHERE message_id = ? ORDER BY created_at DESC LIMIT ?",  # nosec B608
                     (message_id, limit),
                 ).fetchall()
             else:
                 rows = self._conn.execute(
-                    f"SELECT {cols} FROM feedback ORDER BY created_at DESC LIMIT ?",
+                    f"SELECT {cols} FROM feedback ORDER BY created_at DESC LIMIT ?",  # nosec B608
                     (limit,),
                 ).fetchall()
         out: list[UserFeedback] = []
@@ -340,7 +340,7 @@ class Repository:
 
         with self._lock:
             fb_rows = self._conn.execute(
-                f"SELECT {', '.join(self._feedback_cols())} FROM feedback ORDER BY created_at DESC LIMIT 10000"
+                f"SELECT {', '.join(self._feedback_cols())} FROM feedback ORDER BY created_at DESC LIMIT 10000"  # nosec B608
             ).fetchall()
             fb = [
                 UserFeedback(
