@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow SemVer; pre-1.0 minor bumps may include breaking changes.
 
-## [0.3.0a2] — public preview correction (prepared, not published)
+## [0.3.0a2] — public preview correction (published 2026-12-14, tag `v0.3.0a2`, PR #1)
 
 Release title: **"Public preview — hardened candidate"**. No product feature changes; security,
 correctness, CI and presentation fixes only.
@@ -39,7 +39,7 @@ correctness, CI and presentation fixes only.
   verified from unverified.
 - Test counts verified 2026-12-14 on this branch: see `docs/RELEASE_NOTES.md` v0.3.0a2.
 
-## [0.3.0a1] — public preview (prepared, not yet published)
+## [0.3.0a1] — public preview (published 2026-12-13, tag `v0.3.0a1`)
 
 Release title: **"Public preview — attention queue"**. Licensed under **Apache-2.0**
 (owner-approved; ADR-0006 resolved; `LICENSE` committed).
