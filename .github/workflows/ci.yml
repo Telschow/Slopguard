@@ -59,7 +59,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # .gitleaks.toml at the repo root is auto-detected by gitleaks-action v2
       - name: Python dependency audit (pip-audit)
-        run: uv run --group dev pip-audit --disable-pip
+        run: uv run --group dev pip-audit
       - name: Python security analysis (bandit)
         run: uv run --group dev bandit -r src -q -ll
 
