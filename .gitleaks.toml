@@ -1,0 +1,12 @@
+# Gitleaks configuration for SlopGuard CI.
+# Default ruleset + one narrowly-scoped allowlist for a documented false positive:
+# src/slopguard/evalrunner2.py names its eval configs "1_det_baseline", "2_llm_only",
+# "3_hybrid_always", ... — the generic-api-key rule matches the `"key": "3_..."` literal.
+# These are config labels, not credentials. No broad exclusions are used.
+title = "SlopGuard gitleaks config"
+
+[allowlist]
+  description = "eval config key labels (false positive of generic-api-key)"
+  regexes = [
+    '''"key":\s*"[1-5]_(det_baseline|llm_only|hybrid_always|personalized_hybrid|adaptive_personalized)"''',
+  ]

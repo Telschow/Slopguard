@@ -26,4 +26,10 @@ others' data, no exfiltration, no abuse of demo/synthetic data paths.
 - Decisions are bound to their message; executed decisions are idempotent.
 - The audit log never contains message bodies.
 - URLs/attachments from messages are never fetched, opened or executed.
-- Prompt-injection text in a message cannot change policy output.
+- Message text cannot change deterministic policy output: the policy engine consumes structured
+  signals only, never free text as instructions. When an LLM provider is explicitly enabled,
+  untrusted text can influence LLM *assessments* (never actions or policy); fraud floors and
+  proposed actions stay deterministic.
+- With `SLOGUARD_INFERENCE_PROVIDER=mistral` (opt-in), the message text truncated to 4000
+  characters (data-minimization truncation, not a summary) plus a short profile context is sent
+  to the Mistral API. Default `none` = fully offline, no network calls.

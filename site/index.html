@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SlopGuard — local-first, open-source attention firewall for your inbox. Find important messages, spot suspicious requests, stay in control.">
+<title>SlopGuard — Not every message deserves your attention.</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2380D9AA'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='%23101412' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="nav">
+  <span class="brand">SlopGuard<span class="dot">.</span></span>
+  <nav aria-label="Primary">
+    <a href="#demo" data-i18n="nav.demo">Demo</a>
+    <a href="#how" data-i18n="nav.how">How it works</a>
+    <a href="#evidence" data-i18n="nav.evidence">Evaluation</a>
+    <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
+    <a href="#get-started" data-i18n="nav.start">Get started</a>
+    <a class="gh" href="https://github.com/Telschow/Slopguard" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" aria-pressed="true">EN</button><button data-lang="de" aria-pressed="false">DE</button><button data-lang="es" aria-pressed="false">ES</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1 data-i18n="hero.title">Not every message deserves your attention.</h1>
+      <p class="sub" data-i18n="hero.sub"></p>
+      <div class="ctas">
+        <a class="btn primary" href="#demo" data-i18n="hero.cta_demo">Try the demo</a>
+        <a class="btn" href="https://github.com/Telschow/Slopguard" rel="noopener" data-i18n="hero.cta_github">View on GitHub</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <video src="./assets/video.mp4" poster="./assets/queue-dark.jpg" controls playsinline muted loop
+             aria-label="SlopGuard launch film" data-i18n-attr="aria-label:hero.video_alt"></video>
+    </div>
+  </section>
+
+  <section id="demo" class="panel">
+    <h2 data-i18n="demo.title">See it on a synthetic inbox</h2>
+    <p class="sub" data-i18n="demo.sub"></p>
+    <p class="badge" data-i18n="demo.badge"></p>
+    <div class="demo-grid">
+      <div class="demo-side">
+        <div class="demo-label" data-i18n="demo.profile">Profile</div>
+        <div class="profile-tabs" id="profile-tabs" role="tablist"></div>
+        <ul class="msg-list" id="msg-list"></ul>
+      </div>
+      <div class="demo-detail panel-inner" id="msg-detail" aria-live="polite">
+        <p class="muted" data-i18n="demo.empty"></p>
+      </div>
+    </div>
+    <p class="muted small" data-i18n="demo.reasons_note"></p>
+  </section>
+
+  <section id="how" class="panel">
+    <h2 data-i18n="how.title">How it works</h2>
+    <div class="steps">
+      <div class="step"><h3 data-i18n="how.1.t"></h3><p data-i18n="how.1.d"></p></div>
+      <div class="step"><h3 data-i18n="how.2.t"></h3><p data-i18n="how.2.d"></p></div>
+      <div class="step"><h3 data-i18n="how.3.t"></h3><p data-i18n="how.3.d"></p></div>
+    </div>
+  </section>
+
+  <section id="evidence" class="panel">
+    <h2 data-i18n="ev.title">What the evaluation shows</h2>
+    <p class="sub" data-i18n="ev.sub"></p>
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th></th><th data-i18n="ev.col.fraud_recall"></th><th data-i18n="ev.col.fpr"></th><th data-i18n="ev.col.cost"></th></tr></thead>
+      <tbody>
+        <tr><th data-i18n="ev.det"></th><td>9/16</td><td>0</td><td>$0</td></tr>
+        <tr><th data-i18n="ev.adaptive"></th><td>16/16</td><td>13/84 (warn-level only)</td><td>~88% of always-on</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted" data-i18n="ev.note"></p>
+  </section>
+
+  <section id="privacy" class="panel">
+    <h2 data-i18n="priv.title">Privacy and control</h2>
+    <ul class="priv-list">
+      <li data-i18n="priv.local"></li>
+      <li data-i18n="priv.observe"></li>
+      <li data-i18n="priv.cloud"></li>
+      <li data-i18n="priv.data"></li>
+    </ul>
+  </section>
+
+  <section id="get-started" class="panel">
+    <h2 data-i18n="start.title">Get started</h2>
+    <p class="sub" data-i18n="start.note"></p>
+    <pre class="code">git clone https://github.com/Telschow/Slopguard.git && cd Slopguard
+uv sync                 # install (runtime only; add --extra dev for tests)
+uv run slopguard scan   # assess the synthetic mock inbox
+uv run slopguard serve  # web UI at http://127.0.0.1:8377</pre>
+    <p class="muted small">Current public preview: <a href="https://github.com/Telschow/Slopguard/releases/tag/v0.3.0a1">v0.3.0a1</a></p>
+  </section>
+</main>
+
+<footer>
+  <span class="brand">SlopGuard<span class="dot">.</span></span>
+  <nav aria-label="Footer">
+    <a href="https://github.com/Telschow/Slopguard" rel="noopener" data-i18n="foot.repo"></a>
+    <a href="https://github.com/Telschow/Slopguard/tree/main/docs" rel="noopener" data-i18n="foot.docs"></a>
+    <a href="https://github.com/Telschow/Slopguard/blob/main/docs/PRIVACY.md" rel="noopener" data-i18n="foot.privacy"></a>
+    <a href="https://github.com/Telschow/Slopguard/blob/main/SECURITY.md" rel="noopener" data-i18n="foot.security"></a>
+  </nav>
+  <p class="muted small"><span data-i18n="foot.rights"></span> <span data-i18n="foot.made"></span></p>
+</footer>
+
+<script src="./i18n.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

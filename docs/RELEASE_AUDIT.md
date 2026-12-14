@@ -41,7 +41,7 @@ Every finding is classified:
 - Gmail adapter tested against mocks only; no live account ever accessed.
 - Challenge-set results: adaptive recall 1.0 vs deterministic 0.5625 on paraphrase-heavy fraud,
   but FPR 0.155, stability 0.767, cost 88% of always-on — reported as measured, in
-  `docs/archive/VALUE_VALIDATION_DELIVERY.md` and `benchmarks/*/reports/latest.md`.
+  the pre-publication audit records (preserved in the maintainer's local backup, outside this public repository) and `benchmarks/*/reports/latest.md`.
 
 ## D. Roadmap items (not done now)
 
@@ -50,15 +50,14 @@ Every finding is classified:
 
 ## E. Internal artifacts (excluded from public release inventory)
 
-- `docs/archive/` — phase reports (AUDIT, EVAL_AUDIT, PHASE3-5_DELIVERY, VALUE_VALIDATION_DELIVERY,
-  incl. historical negative/erroneous runs, preserved) and `docs/archive/agents/` (generic agent
-  tooling notes formerly at `docs/agents/`).
+- Internal phase reports and agent tooling notes were excluded from this public repository before
+  publication and are preserved in the maintainer's local backup (original history + bundle).
 - `.venv/`, caches, `*.db`, `.slopguard/` — gitignored.
 
 ## F. Owner decisions (explicitly pending)
 
 - **License:** RESOLVED 2026-12-13 — owner approved Apache-2.0 (ADR-0006 accepted, `LICENSE` committed).
-- **Publication:** repo stays private; no push, no visibility change without explicit approval.
+- **Publication:** repository is public since 2026-12-13 (v0.3.0a1). Further pushes/releases require green CI and maintainer approval.
 - **Live Gmail pilot:** requires explicit authorization; onboarding/disconnect flow in `docs/PILOT.md`.
 
 ## Git history audit (comprehensive, 2026-12-13)
@@ -72,11 +71,11 @@ Every finding is classified:
   `docs/RELEASE_AUDIT.md` (fixed at HEAD).
 - Resolution: the original repository is preserved in full (plus a `git bundle` backup).
   A **sanitized public candidate** is built on a mirror clone with `git filter-repo`
-  (`--invert-paths` for `docs/archive`, `docs/agents`, and the pre-move report paths;
+  (path exclusions for internal reports and agent tooling notes;
   `--replace-text` scrubbing the absolute paths). The candidate's reachable history then contains
   no internal artifacts and no local paths; engineering commits and messages are preserved.
   Process and verification commands: `docs/PUBLICATION.md`. The original history is never rewritten.
-- `docs/archive/` remains **tracked in the development repository** (by design — historical reports
+- Internal reports remain **in the maintainer's local backup only** (by design — historical reports
   incl. negative results are preserved) and is excluded from the public candidate's history, not
   merely from a Markdown inventory.
 

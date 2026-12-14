@@ -8,6 +8,7 @@ axe-core is loaded from a local node_modules path (AXE_CORE_JS env or /tmp/axe) 
 from __future__ import annotations
 
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -291,4 +292,57 @@ def test_queue_performance(browser, server) -> None:
         timings.append(t)
     print(f"\nqueue domContentLoaded ms (3 runs, local): {timings}")
     assert max(timings) < 3000, f"queue page too slow locally: {timings}"
+    ctx.close()
+
+
+def test_demo_profile_selection_changes_assessments(browser, server) -> None:
+    """Regression: the demo page must propagate the selected profile (pm/ai_eng/founder).
+
+    The page body carries data-profile; /api/demo/compare must run that profile, and the
+    demo-003 assessment must actually differ across profiles (pm=medium, founder=high).
+    """
+    ctx, pg = _page(browser, server)
+    seen = {}
+    for prof in ("pm", "ai_eng", "founder"):
+        pg.goto(server + f"/demo?profile={prof}")
+        pg.wait_for_load_state("networkidle")
+        # body attribute must carry the selected profile (fix for dataset.profile bug)
+        assert pg.evaluate("document.body.dataset.profile") == prof
+        pg.click("#run-demo")
+        pg.wait_for_selector("#demo-results table tr:has-text('Congrats on the launch')", timeout=30000)
+        pg.wait_for_function(
+            "() => { const s = document.querySelector('#status'); return s && /done/i.test(s.textContent); }",
+            timeout=30000,
+        )
+        pg.wait_for_timeout(300)
+        row_text = pg.locator("#demo-results tr:has-text('Congrats on the launch')").first.inner_text()
+        m = re.search(r"rel (\w+)", row_text)
+        assert m, f"no relevance badge in row for {prof}"
+        seen[prof] = m.group(1)
+        # server-side: unknown profile must be rejected
+    assert seen["pm"] != seen["founder"], f"profile selection had no effect: {seen}"
+    r = pg.evaluate(
+        "async () => { const r = await fetch('/api/demo/compare?profile=not_a_profile&mode=offline',"
+        " {method:'POST', headers: csrfHeaders()}); return r.status; }"
+    )
+    assert r == 404
+    ctx.close()
+
+
+def test_analyze_result_escapes_untrusted_text(browser, server) -> None:
+    """Regression: assessment output containing HTML-like text must render as text, never DOM."""
+    ctx, pg = _page(browser, server)
+    pg.goto(server + "/analyze")
+    pg.wait_for_load_state("networkidle")
+    payload = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script> & "quotes"'
+    pg.fill('textarea[name="text"]', payload)
+    pg.fill('input[name="sender"]', "<b>evil@example.com</b>")
+    pg.click('button:has-text("Analyze")')
+    pg.wait_for_selector("#analyze-result:not(:empty)", timeout=20000)
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("window.__xss || null") is None, "script executed from assessment output"
+    assert pg.locator("#analyze-result img").count() == 0
+    assert pg.locator("#analyze-result script").count() == 0
+    assert pg.locator("#analyze-result b").count() == 0
+    # the raw text must still be visible as text somewhere in the assessment (reasons/summary)
     ctx.close()

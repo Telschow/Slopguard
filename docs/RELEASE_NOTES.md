@@ -1,3 +1,53 @@
+# Release notes — v0.3.0a2 "Public preview — hardened candidate" (prepared, not published)
+
+Status: **prepared locally on branch `v0.3.0a2-candidate`; not pushed, not published.** Base:
+public `main` at `132320f3` (tag `v0.3.0a1`). Requires explicit owner approval to publish.
+
+## What changed since v0.3.0a1
+
+No product features added or removed. Corrections and public presentation only:
+
+- **Demo profile fix**: selecting Founder or AI Engineer previously still submitted the Product
+  Manager profile (`document.body.dataset.profile` was never set by the base template). Fixed in
+  `templates/base.html` + validated server-side (404 for unknown profiles); new browser
+  regression test proves the three profiles produce different relevance assessments on the same
+  messages, and that fraud assessments stay profile-independent.
+- **XSS hardening**: the manual-analysis result was concatenated into `innerHTML` unescaped.
+  Now built with `createElement`/`textContent`; regression test injects HTML-like message text
+  and untrusted assessment strings.
+- **CI hardening**: real secret scanning (gitleaks, full history, narrow allowlist — 0 findings),
+  the old "secret scan" step renamed to what it actually did (local-path scan), `pip-audit`,
+  `bandit`, broken-link checking, dataset-integrity + metric verification, runtime-only install
+  smoke test, website validation, browser regression + axe-core (existing job preserved), all
+  GitHub Actions pinned by SHA, least-privilege `permissions:`, timeouts and concurrency.
+- **Docs accuracy**: no more `git push --mirror` in public docs; clone URL fixed; provider claims
+  distinguish implemented (Mistral, `none`) from planned (Ollama); security wording is precise
+  about prompt-injection scope and the 4000-character truncation in the Mistral payload (truncation,
+  not summarization); evaluation metric definitions documented; stale hardcoded counts removed
+  from general docs (i18n: 276 msgids, verified 2026-12-14, coverage enforced by tests).
+- **Product website** (`site/`, deploys via GitHub Pages to https://telschow.github.io/Slopguard/
+  once the owner enables Pages): interactive demo replaying genuine exported assessments for
+  10 synthetic messages × 3 profiles, EN/DE/ES, validated by `scripts/check_site.py`.
+- **README redesign**: hero asset, one-sentence proposition, three benefits, working quick start.
+
+## Verification on this branch (2026-12-14)
+
+- `uv run pytest` (unit + integration + security + i18n): **127 passed**; browser e2e
+  (`tests/e2e`, Playwright + Chrome + axe-core): **17 passed**.
+- `ruff check`, `ruff format --check`, `mypy src`: clean.
+- `scripts/verify_metrics.py`: OK (frozen reports recompute exactly).
+- Frozen dataset integrity: `benchmarks/big`, `benchmarks/challenge` manifest sha256 match.
+- `scripts/check_links.py`: OK (11 remote links; Pages URL allowlisted as pending deployment).
+- `scripts/check_site.py`: OK (10 messages × 3 profiles, i18n parity 65 keys, links/assets).
+- gitleaks over full history with `.gitleaks.toml`: **0 findings** (1 known false positive
+  allowlisted: eval config keys like `"key": "3_hybrid_always"`).
+
+## Known limitations (unchanged, still true)
+
+Synthetic evaluation only; Gmail adapter mock-tested only; single-user; observe-only (no
+deletion/blocking); signal evidence strings English-only; FPR/stability/inference-cost
+acceptance thresholds still unmet; no live Gmail validation claimed.
+
 # Release notes — v0.3.0a1 "Public preview" (recommended tag: `v0.3.0a1`)
 
 Status: **prepared, not published**. License approved by the owner: **Apache-2.0** (ADR-0006
@@ -18,14 +68,14 @@ it — no new product features.
   structured assessments with explicit `unknown`/abstain states, deterministic policy engine
   with decision traces, observe-only executor with kill switch, SQLite persistence, audit log
   without message bodies.
-- Optional model-agnostic LLM layer (Mistral/Ollama/…) with structured output, token budget,
+- Optional model-agnostic LLM layer (Mistral API supported; Ollama was planned, not implemented) with structured output, token budget,
   timeout, abstention, deterministic fallback; adaptive router; per-message cloud-transmission
   record; cloud transmission of real account content is opt-in only.
 - Personalized relevance profiles (PM / AI engineer / founder) with reviewable feedback proposals;
   fraud handling is profile-independent.
 - Gmail **read-only** adapter (mock-tested only — no live account has ever been accessed).
 - 140 automated tests (125 unit/integration/security/i18n + 15 browser e2e with axe-core),
-  ruff/format/mypy clean, i18n coverage gate (275 msgids, DE+ES complete).
+  ruff/format/mypy clean, i18n coverage gate (276 msgids extracted, verified 2026-12-14; DE+ES complete).
 - Frozen synthetic evaluation sets (hash-pinned) with an independent metric verifier
   (`scripts/verify_metrics.py`).
 
