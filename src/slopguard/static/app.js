@@ -97,17 +97,41 @@ async function submitAnalyze(ev) {
     if (!r.ok) throw new Error(data.error || r.statusText);
     const box = document.getElementById("analyze-result");
     const a = data.assessment;
-    box.innerHTML =
-      '<div class="panel"><h2 style="margin-top:0">Result</h2><dl class="kv">' +
-      "<dt>Intent</dt><dd>" + (a.llm_routing ? "routed" : "deterministic") + "</dd>" +
-      "<dt>Fraud risk</dt><dd>" + a.fraud_risk.level + "</dd>" +
-      "<dt>Quality</dt><dd>" + a.quality.classification + "</dd>" +
-      "<dt>Relevance</dt><dd>" + a.relevance.level + "</dd>" +
-      "<dt>Importance</dt><dd>" + a.importance.category + "</dd>" +
-      "<dt>Proposed action</dt><dd><strong>" + data.decision.proposed_action.action + "</strong></dd>" +
-      "<dt>Reasons</dt><dd>" + a.human_readable_reasons.join("; ") + "</dd>" +
-      "<dt>Cloud transmission</dt><dd>" + ((data.external_transmission || {}).status || "not_sent") + "</dd>" +
-      "</dl></div>";
+    // Safe rendering: assessment fields can contain message-derived or LLM-derived text.
+    // Build DOM nodes and assign textContent only — never innerHTML with untrusted data.
+    box.textContent = "";
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    const h = document.createElement("h2");
+    h.style.marginTop = "0";
+    h.textContent = "Result";
+    const dl = document.createElement("dl");
+    dl.className = "kv";
+    const rows = [
+      ["Intent", a.llm_routing ? "routed" : "deterministic"],
+      ["Fraud risk", a.fraud_risk.level],
+      ["Quality", a.quality.classification],
+      ["Relevance", a.relevance.level],
+      ["Importance", a.importance.category],
+      ["Proposed action", data.decision.proposed_action.action],
+      ["Reasons", (a.human_readable_reasons || []).join("; ")],
+      ["Cloud transmission", (data.external_transmission || {}).status || "not_sent"],
+    ];
+    for (const [k, v] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      if (k === "Proposed action") {
+        const strong = document.createElement("strong");
+        strong.textContent = v;
+        dd.appendChild(strong);
+      } else {
+        dd.textContent = v;
+      }
+      dl.append(dt, dd);
+    }
+    panel.append(h, dl);
+    box.appendChild(panel);
     box.scrollIntoView({ behavior: "smooth" });
   } catch (e) {
     if (err) err.textContent = e.message;
