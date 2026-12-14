@@ -7,12 +7,21 @@ on:
     branches: [main]
   pull_request:
 
+# Least privilege: read-only checkout, no secrets access.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
       - name: Install dev dependencies
         run: uv sync --extra dev
       - name: Lint
@@ -25,7 +34,9 @@ jobs:
         run: uv run pytest -q --ignore=tests/e2e
       - name: Benchmark integrity (frozen datasets, independent metric verifier)
         run: uv run python scripts/verify_metrics.py
-      - name: Secret and local-path scan of tracked tree
+      - name: Translation completeness (EN/DE/ES catalogs)
+        run: uv run pytest -q tests/test_i18n.py
+      - name: Local path scan of tracked tree
         run: |
           if grep -rInE "/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+/" \
               --include="*.py" --include="*.md" --include="*.html" --include="*.json" \
@@ -34,13 +45,38 @@ jobs:
               | grep -v "^docs/archive/"; then
             echo "absolute local paths found in tracked files" >&2; exit 1
           fi
+      - name: Broken-link check (markdown + site)
+        run: uv run python scripts/check_links.py
+      - name: Secret scan (gitleaks, full git history)
+        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
+        with:
+          config-path: .gitleaks.toml
+      - name: Python dependency audit (pip-audit)
+        run: uv run --group dev pip-audit --disable-pip
+      - name: Python security analysis (bandit)
+        run: uv run --group dev bandit -r src -q -ll
+
+  install-smoke:
+    # Runtime-only install must work without dev extras or credentials.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+      - name: Runtime-only install
+        run: uv sync --no-dev
+      - name: CLI smoke
+        run: |
+          uv run --no-dev slopguard --help
+          uv run --no-dev python -c "import slopguard; print(slopguard.__version__)"
 
   browser-e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Install dev dependencies
@@ -51,3 +87,12 @@ jobs:
         run: sh scripts/e2e_deps.sh
       - name: Browser e2e + accessibility
         run: uv run pytest -q tests/e2e
+
+  website:
+    # Static product site validation (build-free: the site is plain HTML/CSS/JS).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Validate site structure, links, i18n parity, demo data integrity
+        run: python3 scripts/check_site.py
