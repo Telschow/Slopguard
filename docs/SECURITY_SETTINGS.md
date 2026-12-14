@@ -19,8 +19,8 @@ this list.
 | Dependabot version updates | configured via `.github/dependabot.yml` (uv / github-actions / npm, weekly) |
 | Private vulnerability reporting | **enabled** (verified) |
 | CodeQL code scanning | single SHA-pinned workflow `.github/workflows/codeql.yml` (Python); no duplicate configs |
-| Branch protection on `main` | required checks `ci / quality`, `ci / browser-e2e`, `ci / install-smoke`, `ci / website` (strict); PR required (0 approvals, solo-maintainer usable); force-push and deletion disabled; enforce_admins on |
-| Actions permissions | SHA pinning **required** for all actions; default workflow permissions write (needed by the Pages deploy job — see note below); per-workflow `permissions:` blocks keep least privilege; PR-approval via token disabled |
+| Branch protection on `main` | required checks `quality`, `browser-e2e`, `install-smoke`, `website` (strict); PR required (0 approvals, solo-maintainer usable); force-push and deletion disabled; enforce_admins on |
+| Actions permissions | SHA pinning **required** for all actions; default workflow permissions **read** (verified compatible: `pages.yml` scopes `pages: write, id-token: write` at job level and deploys successfully); per-workflow `permissions:` blocks keep least privilege; PR-approval via token disabled |
 | GitHub Pages | Actions-based deployment of `site/` only, live at https://telschow.github.io/Slopguard/; `github-pages` environment restricted to protected branches |
 
 Note: secret-scanning validity checks and non-provider patterns are not offered on this plan
